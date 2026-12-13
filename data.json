@@ -43,7 +43,7 @@
       "y": 108,
       "width": 36,
       "height": 33,
-      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>(Counterexample : bijective morphism이지만 isomorphism이 아님)</p><p>$\\mathbf{Top}$의 morphism $f \\colon [0,1) \\to S^1,\\; t \\mapsto e^{2\\pi it}$는 bijective continuous map이지만 homeomorphism이 아니다.</p><p style=\"margin-bottom: 0.5em;\">$S^1$은 compact이지만 $[0,1)$는 non-compact.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>$\\mathbf{Ring}$의 inclusion morphism $\\iota \\colon \\mathbb{Z} \\hookrightarrow \\mathbb{Q}$는 monomorphism이면서 epimorphism이지만 isomorphism은 아니다.</p></div></div>"
+      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>(Counterexample : bijective morphism이지만 isomorphism이 아님)</p><p>$\\mathbf{Top}$의 morphism $f \\colon [0,1) \\to S^1,\\; t \\mapsto e^{2\\pi it}$는 bijective continuous map이지만 homeomorphism이 아니다.</p><p style=\"margin-bottom: 0.5em;\">$S^1$은 compact이지만 $[0,1)$는 non-compact.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>(Counterexample : monic and epic이지만 isomorphism이 아님)</p><p>$\\mathbf{Ring}$의 inclusion morphism $\\iota \\colon \\mathbb{Z} \\hookrightarrow \\mathbb{Q}$는 monomorphism이면서 epimorphism이지만 isomorphism은 아니다.</p></div></div>"
     },
     {
       "id": "btmavdy",
