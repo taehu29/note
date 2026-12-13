@@ -69,8 +69,8 @@
       "x": 44,
       "y": 135,
       "width": 36,
-      "height": 6,
-      "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는</p><p style=\"text-align: center;\">$e \\circ e = e\\qquad$ [<i>split idempotent</i>]</p><p>을 만족한다.</p>"
+      "height": 4,
+      "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는 $e \\circ e = e$을 만족한다. <span style=\"font-family: inherit; font-size: 1em;\">[</span><i style=\"font-family: inherit; font-size: 1em;\">idempotent</i><span style=\"font-family: inherit; font-size: 1em;\">]</span></p>"
     },
     {
       "id": "bhbvdo7",
