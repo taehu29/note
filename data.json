@@ -156,7 +156,7 @@
     {
       "id": "biz8a0m",
       "type": "text",
-      "x": 6,
+      "x": 4,
       "y": 299,
       "width": 36,
       "height": 41,
@@ -176,6 +176,13 @@
       "fromNode": "bknmasi",
       "fromSide": "left-top",
       "toNode": "bg6km1n",
+      "toSide": "left-top"
+    },
+    {
+      "id": "e5eibjg",
+      "fromNode": "bg6km1n",
+      "fromSide": "left-top",
+      "toNode": "biz8a0m",
       "toSide": "left-top"
     },
     {
