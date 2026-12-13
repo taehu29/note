@@ -52,7 +52,7 @@
       "y": 108,
       "width": 36,
       "height": 10,
-      "text": "<p style=\"margin-bottom: 0.5em;\">Group(또는 monoid) $G$에 대하여 one-object groupoid $\\mathrm{B}G$를</p><p style=\"text-align: center; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathrm{B}G)=\\ast,\\quad \\operatorname{Hom}(\\ast,\\ast)=G$</p><p>과 같이 정의한다. Functor $\\mathrm{B}G \\to \\mathcal{C},\\;\\mathrm{B}G^{\\mathrm{op}}\\to\\mathcal{C}$를 group action이라 한다.</p>"
+      "text": "<p style=\"margin-bottom: 0.5em;\">Group(또는 monoid) $G$에 대하여 one-object groupoid $\\mathrm{B}G$를</p><p style=\"text-align: center; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathrm{B}G)=\\ast,\\quad \\operatorname{Hom}(\\ast,\\ast)=G$</p><p>과 같이 정의한다. Functor $\\mathrm{B}G \\to \\mathcal{C},\\;\\mathrm{B}G^{\\mathrm{op}}\\to\\mathcal{C}$를 (각각 left, right)group action이라 한다.</p>"
     },
     {
       "id": "b717peh",
