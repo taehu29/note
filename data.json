@@ -48,7 +48,7 @@
     {
       "id": "btmavdy",
       "type": "text",
-      "x": 85,
+      "x": 82,
       "y": 116,
       "width": 36,
       "height": 10,
@@ -57,7 +57,7 @@
     {
       "id": "bxw5ljf",
       "type": "text",
-      "x": 85,
+      "x": 82,
       "y": 129,
       "width": 36,
       "height": 11,
@@ -75,8 +75,8 @@
     {
       "id": "bucthqc",
       "type": "text",
-      "x": 44,
-      "y": 146,
+      "x": 82,
+      "y": 145,
       "width": 36,
       "height": 8,
       "text": "<p style=\"margin-bottom: 0.25em;\">Category $\\mathbf{Cat}, \\mathbf{CAT}$을</p><p style=\"padding-left: 2em;\">$\\mathrm{Ob}(\\mathbf{Cat})$ : small categories,$\\mkern99mu \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p style=\"padding-left: 2em; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathbf{CAT})$ : locally small categories,$\\qquad \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p>으로 정의한다. </p>"
@@ -84,8 +84,8 @@
     {
       "id": "bt6lxik",
       "type": "text",
-      "x": 44,
-      "y": 156,
+      "x": 82,
+      "y": 155,
       "width": 36,
       "height": 8,
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의된 $\\mathcal{D}^{\\mathcal{C}}$를 <b>functor category</b>라 한다.</p><p style=\"padding-left: 2em;\"><br></p>"
