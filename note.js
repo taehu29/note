@@ -1618,16 +1618,37 @@
                 this.applyTransform();
             });
 
-            // 마우스 휠: Ctrl + 휠 회전 시 커서 중심 줌 (ZOOM_STEPS 스냅)
+            // 마우스 휠: Ctrl + 휠 = 커서 중심 줌, Shift + 휠 = 가로 스크롤, 일반 휠 = 상하/좌우 스크롤
             window.addEventListener('wheel', (e) => {
-                if (e.ctrlKey) {
+                if (e.target && e.target.closest && e.target.closest('.modal-overlay')) {
+                    return;
+                }
+
+                let dx = e.deltaX;
+                let dy = e.deltaY;
+                if (e.deltaMode === 1) {
+                    dx *= 20;
+                    dy *= 20;
+                } else if (e.deltaMode === 2) {
+                    dx *= (this.cachedViewWidth || window.innerWidth);
+                    dy *= (this.cachedViewHeight || window.innerHeight);
+                }
+
+                if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
-                    const isZoomIn = e.deltaY < 0;
+                    const isZoomIn = dy < 0;
                     const nextScale = getNextZoomStep(this.scale, isZoomIn);
                     this.zoomAt(nextScale, e.clientX, e.clientY);
                 } else if (e.shiftKey) {
                     e.preventDefault();
-                    this.setPan(this.panX - e.deltaX, this.panY - e.deltaY);
+                    if (dx === 0 && dy !== 0) {
+                        this.setPan(this.panX - dy, this.panY);
+                    } else {
+                        this.setPan(this.panX - dx, this.panY - dy);
+                    }
+                } else {
+                    e.preventDefault();
+                    this.setPan(this.panX - dx, this.panY - dy);
                 }
             }, { passive: false });
 
