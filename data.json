@@ -169,7 +169,7 @@
       "y": 273,
       "width": 36,
       "height": 9,
-      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>Functor는 isomorphism, retraction, section을 preserve</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>Counterexample :</p></div></div>"
+      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>Functor는 isomorphism, retraction, section을 preserve</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>(Counterexample : functor는 monomorphism과 epimorphism을 preserve하지 않음)</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>(Counterexample : functor는 isomorphism을 reflect하지 않음)</p></div></div>"
     },
     {
       "id": "bg6km1n",
