@@ -67,10 +67,10 @@
       "id": "bfwk30y",
       "type": "text",
       "x": 44,
-      "y": 136,
+      "y": 135,
       "width": 36,
-      "height": 8,
-      "text": ""
+      "height": 6,
+      "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는</p><p style=\"text-align: center;\">$e \\circ e = e\\qquad$ [<i>split idempotent</i>]</p><p>을 만족한다.</p>"
     },
     {
       "id": "bhbvdo7",
