@@ -43,7 +43,7 @@
       "y": 103,
       "width": 36,
       "height": 33,
-      "text": "<p><br></p>"
+      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f \\colon [0,1) \\to S^1,\\; t \\mapsto e^{2\\pi it}$는 bijective continuous map이지만 homeomorphism이 아니다.</p><p>$S^1$은 compact이지만 $[0,1)$는 non-compact.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p><br></p></div></div>"
     },
     {
       "id": "bxw5ljf",
