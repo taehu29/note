@@ -28,6 +28,15 @@
       "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f \\colon A \\to B$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\exists f^{-1} \\colon B \\to A,\\;\\bigg\\{\\begin{aligned}&amp; f^{-1 } \\circ f = \\mathrm{id}_{A} \\\\&amp;f \\circ f^{-1} = \\mathrm{id}_{B}\\end{aligned}$</p><p style=\"margin-bottom: 0.5em;\">를 만족하면 $f$를 <b>isomorphism</b>이라 한다. 또한 두 object $A,B$ 사이에 isomorphism이 존재하면, $A,B$는 <b>isomorphic</b>하다고 하며 $A \\cong B$로 표시한다. $\\operatorname{dom} f = \\operatorname{cod} f$일 때 $f$를 <b>endomorphism</b>이라고 하며, 이런 $f$가 isomorphism이면 <b>automorphism</b>이라 한다. </p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B$가</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall g_1,g_2 \\colon A' \\to A,\\; (f \\circ g_1 = f \\circ g_2 \\implies g_1 = g_2)\\qquad$[<i>left cancellative</i>]</p><p style=\"margin-bottom: 0.25em;\">를 만족하면 $f$를 <b>monic</b>(<i>monomorphism</i>)이라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall g_1,g_2 \\colon B \\to B',\\; (g_1 \\circ f = g_2 \\circ f \\implies g_1 = g_2)\\mkern22mu$[<i>right cancellative</i>]</p><p style=\"margin-bottom: 0.5em;\">를 만족하면 $f$를 <b>epic</b>(<i>epimorphism</i>)이라 한다.</p></div></div></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$r \\circ s = \\mathrm{id}_{A}$이면 $s$를 <b>section</b>(<i>right inverse</i>), $r$을 <b>retraction</b>(<i>left inverse</i>)이라 한다. 이 때, section은 monic, retraction은 epic이다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(<i>post-composition</i>)</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$(<i>pre-composition</i>)</p></div></div><p style=\"margin-bottom: 0.25em;\">으로 정의한다. 이 때,</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p>$f \\text{ is monic}\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f_\\ast \\text{ is injective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p>$f \\text{ is epic} \\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is surjective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3)</span><div class=\"bullet-content\"><p>$f \\text{ is retraction} \\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f_\\ast \\text{ is surjective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4)</span><div class=\"bullet-content\"><p>$f \\text{ is section} \\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is injective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">5)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$\\begin{aligned}[t] f \\text{ is isomorphism} &amp;\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_{\\ast} \\text{ is bijective}\\\\[-0.25em] &amp;\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^{\\ast}\\text{ is bijective}\\end{aligned}$</p></div></div></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">5.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic, $\\quad f,g$는 epic $\\implies g \\circ f$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g \\circ f$는 section $\\implies\\! f$는 section, $\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div></div></div>"
     },
     {
+      "id": "bmt48ab",
+      "type": "text",
+      "x": 44,
+      "y": 99,
+      "width": 36,
+      "height": 33,
+      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>(Counterexample : bijective morphism이지만 isomorphism이 아님)</p><p>$\\mathbf{Top}$의 morphism $f \\colon [0,1) \\to S^1,\\; t \\mapsto e^{2\\pi it}$는 bijective continuous map이지만 homeomorphism이 아니다.</p><p style=\"margin-bottom: 0.5em;\">$S^1$은 compact이지만 $[0,1)$는 non-compact.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>(Counterexample : monic and epic이지만 isomorphism이 아님)</p><p>$\\mathbf{Ring}$의 inclusion morphism $\\iota \\colon \\mathbb{Z} \\hookrightarrow \\mathbb{Q}$는 monic이면서 epic이지만 isomorphism은 아니다.</p></div></div>"
+    },
+    {
       "id": "bxw5ljf",
       "type": "text",
       "x": 82,
@@ -35,15 +44,6 @@
       "width": 36,
       "height": 6,
       "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><p>특히, identity morphism만 존재하는 category를 <b>discrete category</b>라 한다.</p>"
-    },
-    {
-      "id": "bmt48ab",
-      "type": "text",
-      "x": 44,
-      "y": 108,
-      "width": 36,
-      "height": 33,
-      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>(Counterexample : bijective morphism이지만 isomorphism이 아님)</p><p>$\\mathbf{Top}$의 morphism $f \\colon [0,1) \\to S^1,\\; t \\mapsto e^{2\\pi it}$는 bijective continuous map이지만 homeomorphism이 아니다.</p><p style=\"margin-bottom: 0.5em;\">$S^1$은 compact이지만 $[0,1)$는 non-compact.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>(Counterexample : monic and epic이지만 isomorphism이 아님)</p><p>$\\mathbf{Ring}$의 inclusion morphism $\\iota \\colon \\mathbb{Z} \\hookrightarrow \\mathbb{Q}$는 monic이면서 epic이지만 isomorphism은 아니다.</p></div></div>"
     },
     {
       "id": "btmavdy",
@@ -62,6 +62,15 @@
       "width": 36,
       "height": 11,
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여 $\\mathcal{S} \\subseteq \\mathcal{C}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall A \\in \\mathrm{Ob}(\\mathcal{S}),\\; \\mathrm{id}_{A} \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall f \\in \\mathrm{Mor}(\\mathcal{S}),\\; \\operatorname{dom}f, \\operatorname{cod}f \\in \\mathrm{Ob}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f,g \\in \\mathrm{Mor}(\\mathcal{S})\\; (g \\circ f \\in \\mathrm{Mor}(\\mathcal{C})) \\implies g \\circ f \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><p>를 만족하면 $\\mathcal{S}$를 <b>subcategory</b> of $\\mathcal{C}$라 한다. Subcategory $\\mathcal{S}$에 대하여 inclusion functor $\\mathcal{S} \\hookrightarrow \\mathcal{C}$가 full(따라서 fully faithful)일 때, $\\mathcal{S}$를 <b>full subcategory</b>라 한다. </p>"
+    },
+    {
+      "id": "bfwk30y",
+      "type": "text",
+      "x": 44,
+      "y": 136,
+      "width": 36,
+      "height": 8,
+      "text": ""
     },
     {
       "id": "bhbvdo7",
