@@ -1274,13 +1274,112 @@
         return !(bRight < mLeft || bLeft > mRight || bBottom < mTop || bTop > mBottom);
     }
 
-    function isEdgeItemIntersecting(edgeItem, store, mLeft, mTop, mRight, mBottom) {
-        if (!edgeItem || !store) return false;
-        const pts = store.getEdgeEndpoints(edgeItem);
-        if (!pts) return false;
+    const ANCHOR_SIDES = [
+        'top-left', 'top-right',
+        'right-top', 'right-bottom',
+        'bottom-left', 'bottom-right',
+        'left-top', 'left-bottom'
+    ];
+    const VALID_EDGE_SIDES = new Set([
+        ...ANCHOR_SIDES,
+        'top', 'right', 'bottom', 'left' // 구 4면 포맷 폴백
+    ]);
+    const EDGE_STUB_EM = 2;
 
-        const { x1, y1, x2, y2 } = pts;
+    function getAnchorNormal(side) {
+        if (!side) return { dir: null, dx: 0, dy: 0 };
+        const base = side.split('-')[0];
+        switch (base) {
+            case 'top': return { dir: 'top', dx: 0, dy: -1 };
+            case 'right': return { dir: 'right', dx: 1, dy: 0 };
+            case 'bottom': return { dir: 'bottom', dx: 0, dy: 1 };
+            case 'left': return { dir: 'left', dx: -1, dy: 0 };
+            default: return { dir: null, dx: 0, dy: 0 };
+        }
+    }
 
+    function simplifyOrthogonalPoints(rawPts) {
+        const EPS = 1e-6;
+        const pts = [];
+        for (const pt of rawPts) {
+            if (!pts.length || Math.hypot(pt.x - pts[pts.length - 1].x, pt.y - pts[pts.length - 1].y) > EPS) {
+                pts.push({ x: pt.x, y: pt.y });
+            }
+        }
+        let changed = true;
+        while (changed && pts.length >= 3) {
+            changed = false;
+            for (let i = 1; i < pts.length - 1; i++) {
+                const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+                const sameX = Math.abs(a.x - b.x) < EPS && Math.abs(b.x - c.x) < EPS;
+                const sameY = Math.abs(a.y - b.y) < EPS && Math.abs(b.y - c.y) < EPS;
+                if (sameX || sameY) {
+                    pts.splice(i, 1);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        return pts;
+    }
+
+    function computeOrthogonalPath(p1, fromSide, p2, toSide = null) {
+        const d1 = getAnchorNormal(fromSide);
+        const d2 = toSide ? getAnchorNormal(toSide) : null;
+
+        let stub1 = d1.dir ? EDGE_STUB_EM : 0;
+        let stub2 = (d2 && d2.dir) ? EDGE_STUB_EM : 0;
+
+        // 1. 같은 방향 변끼리 연결 (예: left ↔ left, right ↔ right, top ↔ top, bottom ↔ bottom)
+        if (d1.dir && d2 && d1.dir === d2.dir) {
+            const s1x = p1.x + d1.dx * stub1;
+            const s1y = p1.y + d1.dy * stub1;
+            const s2x = p2.x + d2.dx * stub2;
+            const s2y = p2.y + d2.dy * stub2;
+            if (d1.dir === 'left') {
+                const laneX = Math.min(s1x, s2x);
+                return simplifyOrthogonalPoints([p1, { x: laneX, y: p1.y }, { x: laneX, y: p2.y }, p2]);
+            }
+            if (d1.dir === 'right') {
+                const laneX = Math.max(s1x, s2x);
+                return simplifyOrthogonalPoints([p1, { x: laneX, y: p1.y }, { x: laneX, y: p2.y }, p2]);
+            }
+            if (d1.dir === 'top') {
+                const laneY = Math.min(s1y, s2y);
+                return simplifyOrthogonalPoints([p1, { x: p1.x, y: laneY }, { x: p2.x, y: laneY }, p2]);
+            }
+            if (d1.dir === 'bottom') {
+                const laneY = Math.max(s1y, s2y);
+                return simplifyOrthogonalPoints([p1, { x: p1.x, y: laneY }, { x: p2.x, y: laneY }, p2]);
+            }
+        }
+
+        // 2. 마주보는 변 (left ↔ right, top ↔ bottom) 간격이 4em 미만이면 절반씩 돌출하여 겹침 방지
+        if (d1.dir && d2 && d1.dx === -d2.dx && d1.dy === -d2.dy) {
+            const gap = (p2.x - p1.x) * d1.dx + (p2.y - p1.y) * d1.dy;
+            if (gap > 0 && gap < 2 * EDGE_STUB_EM) {
+                stub1 = gap / 2;
+                stub2 = gap / 2;
+            }
+        }
+
+        const s1 = { x: p1.x + d1.dx * stub1, y: p1.y + d1.dy * stub1 };
+        const s2 = d2 ? { x: p2.x + d2.dx * stub2, y: p2.y + d2.dy * stub2 } : { x: p2.x, y: p2.y };
+
+        // 3. 기본: s1 -> s2 를 세로 먼저, 가로 나중 (s1.x, s2.y)으로 연결
+        //    단, s1이 수직 방향(top/bottom)으로 나왔는데 s2가 정반대(박스 쪽)에 있으면 가로 먼저 이동해 되돌아감 방지
+        let mid;
+        if (d1.dy !== 0 && (s2.y - p1.y) * d1.dy <= 0 && Math.abs(s2.x - s1.x) > 1e-6) {
+            mid = { x: s2.x, y: s1.y };
+        } else {
+            mid = { x: s1.x, y: s2.y };
+        }
+
+        const raw = d2 ? [p1, s1, mid, s2, p2] : [p1, s1, mid, p2];
+        return simplifyOrthogonalPoints(raw);
+    }
+
+    function isSegmentIntersectingRect(x1, y1, x2, y2, mLeft, mTop, mRight, mBottom) {
         // 1. AABB 빠른 탈락 검사
         const minX = Math.min(x1, x2);
         const maxX = Math.max(x1, x2);
@@ -1321,6 +1420,19 @@
         }
 
         return u1 <= u2;
+    }
+
+    function isEdgeItemIntersecting(edgeItem, store, mLeft, mTop, mRight, mBottom) {
+        if (!edgeItem || !store) return false;
+        const pts = store.getEdgePathPoints(edgeItem);
+        if (!pts || pts.length < 2) return false;
+
+        for (let i = 0; i < pts.length - 1; i++) {
+            if (isSegmentIntersectingRect(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, mLeft, mTop, mRight, mBottom)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // =========================================================================
@@ -1587,8 +1699,8 @@
                 boxDiv.appendChild(handle);
             });
 
-            // 4면 중앙 edge 연결 핸들 (Obsidian Canvas 스타일)
-            ['top', 'right', 'bottom', 'left'].forEach(side => {
+            // 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치)
+            ANCHOR_SIDES.forEach(side => {
                 const anchor = document.createElement('div');
                 anchor.className = `box-anchor box-anchor-${side}`;
                 anchor.dataset.side = side;
@@ -1643,7 +1755,18 @@
             const y = nodeItem.top;
             const w = nodeItem.width;
             const h = nodeItem.height;
+            const ox = Math.min(1, w / 2);
+            const oy = Math.min(1, h / 2);
             switch (side) {
+                case 'top-left': return { x: x + ox, y };
+                case 'top-right': return { x: x + w - ox, y };
+                case 'right-top': return { x: x + w, y: y + oy };
+                case 'right-bottom': return { x: x + w, y: y + h - oy };
+                case 'bottom-left': return { x: x + ox, y: y + h };
+                case 'bottom-right': return { x: x + w - ox, y: y + h };
+                case 'left-top': return { x, y: y + oy };
+                case 'left-bottom': return { x, y: y + h - oy };
+                // 구 4면 중앙 폴백
                 case 'top': return { x: x + w / 2, y };
                 case 'right': return { x: x + w, y: y + h / 2 };
                 case 'bottom': return { x: x + w / 2, y: y + h };
@@ -1665,29 +1788,89 @@
             return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y };
         }
 
-        applyLineGeometry(edgeDiv, x1, y1, x2, y2) {
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const length = Math.hypot(dx, dy);
-            const angle = Math.atan2(-dx, dy);
-
-            edgeDiv.style.left = `${x1}em`;
-            edgeDiv.style.top = `${y1}em`;
-            edgeDiv.style.width = '0';
-            edgeDiv.style.height = `${length}em`;
-            edgeDiv.style.transform = `rotate(${angle}rad)`;
+        getEdgePathPoints(edgeItem) {
+            const pts = this.getEdgeEndpoints(edgeItem);
+            if (!pts) return null;
+            return computeOrthogonalPath(
+                { x: pts.x1, y: pts.y1 },
+                edgeItem.fromSide,
+                { x: pts.x2, y: pts.y2 },
+                edgeItem.toSide
+            );
         }
 
-        createEdgePreview(x1, y1) {
+        createEdgeSvgStructure(edgeDiv) {
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('class', 'line-svg');
+
+            const outlinePath = document.createElementNS(svgNS, 'path');
+            outlinePath.setAttribute('class', 'line-select-outline');
+
+            const mainPath = document.createElementNS(svgNS, 'path');
+            mainPath.setAttribute('class', 'line-path');
+
+            svg.appendChild(outlinePath);
+            svg.appendChild(mainPath);
+            edgeDiv.appendChild(svg);
+        }
+
+        applyEdgePathGeometry(edgeDiv, pts) {
+            if (!edgeDiv || !pts || pts.length < 2) return;
+            const PAD = 1;
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            for (const p of pts) {
+                if (p.x < minX) minX = p.x;
+                if (p.y < minY) minY = p.y;
+                if (p.x > maxX) maxX = p.x;
+                if (p.y > maxY) maxY = p.y;
+            }
+            minX -= PAD;
+            minY -= PAD;
+            maxX += PAD;
+            maxY += PAD;
+
+            const boxW = Math.max(0.1, maxX - minX);
+            const boxH = Math.max(0.1, maxY - minY);
+
+            edgeDiv.style.left = `${minX}em`;
+            edgeDiv.style.top = `${minY}em`;
+            edgeDiv.style.width = `${boxW}em`;
+            edgeDiv.style.height = `${boxH}em`;
+            edgeDiv.style.transform = '';
+
+            const svg = edgeDiv.querySelector('.line-svg');
+            if (svg) {
+                svg.setAttribute('viewBox', `0 0 ${boxW} ${boxH}`);
+            }
+
+            const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x - minX} ${p.y - minY}`).join(' ');
+            const outlinePath = edgeDiv.querySelector('.line-select-outline');
+            const mainPath = edgeDiv.querySelector('.line-path');
+            if (outlinePath) outlinePath.setAttribute('d', d);
+            if (mainPath) mainPath.setAttribute('d', d);
+
+            const startHandle = edgeDiv.querySelector('.line-point-start');
+            const endHandle = edgeDiv.querySelector('.line-point-end');
+            if (startHandle) {
+                startHandle.style.left = `${pts[0].x - minX}em`;
+                startHandle.style.top = `${pts[0].y - minY}em`;
+            }
+            if (endHandle) {
+                const last = pts[pts.length - 1];
+                endHandle.style.left = `${last.x - minX}em`;
+                endHandle.style.top = `${last.y - minY}em`;
+            }
+        }
+
+        createEdgePreview(p1, fromSide) {
             const edgeDiv = document.createElement('div');
             edgeDiv.className = 'line is-preview';
-
-            const lineBody = document.createElement('div');
-            lineBody.className = 'line-body';
-            edgeDiv.appendChild(lineBody);
-
+            this.createEdgeSvgStructure(edgeDiv);
             this.gridEl.appendChild(edgeDiv);
-            this.applyLineGeometry(edgeDiv, x1, y1, x1, y1);
+
+            const pts = computeOrthogonalPath(p1, fromSide, p1, null);
+            this.applyEdgePathGeometry(edgeDiv, pts);
             return edgeDiv;
         }
 
@@ -1697,9 +1880,7 @@
             edgeDiv.className = 'line';
             edgeDiv.id = edgeId;
 
-            const lineBody = document.createElement('div');
-            lineBody.className = 'line-body';
-            edgeDiv.appendChild(lineBody);
+            this.createEdgeSvgStructure(edgeDiv);
 
             ['start', 'end'].forEach(point => {
                 const handle = document.createElement('div');
@@ -1729,9 +1910,9 @@
                 ? edgeItemOrEl
                 : (edgeItemOrEl ? this.elementsMap.get(edgeItemOrEl.id) : null);
             if (!item || item.type !== 'edge') return;
-            const pts = this.getEdgeEndpoints(item);
-            if (!pts) return;
-            this.applyLineGeometry(item.element, pts.x1, pts.y1, pts.x2, pts.y2);
+            const pts = this.getEdgePathPoints(item);
+            if (!pts || pts.length < 2) return;
+            this.applyEdgePathGeometry(item.element, pts);
         }
 
         updateEdgesForNode(nodeId) {
@@ -4622,16 +4803,15 @@
         }
 
         findEdgeSnapTarget(gridX, gridY, excludeNodeId) {
-            const sides = ['top', 'right', 'bottom', 'left'];
             const ANCHOR_SNAP_RADIUS = 1.2;
 
             let bestAnchor = null;
             let bestDist = ANCHOR_SNAP_RADIUS;
 
-            // 1. 앵커 핸들 근처 직접 스냅 우선
+            // 1. 8점 앵커 핸들 근처 직접 스냅 우선
             this.store.elementsMap.forEach(item => {
                 if (item.type !== 'box' || item.id === excludeNodeId) return;
-                for (const side of sides) {
+                for (const side of ANCHOR_SIDES) {
                     const pt = this.store.getNodeAnchorPoint(item, side);
                     if (!pt) continue;
                     const dist = Math.hypot(gridX - pt.x, gridY - pt.y);
@@ -4644,7 +4824,7 @@
 
             if (bestAnchor) return bestAnchor;
 
-            // 2. 노드 영역 내부에 포인터가 있을 때 가장 가까운 변의 중앙으로 스냅
+            // 2. 노드 영역 내부에 포인터가 있을 때 가장 가까운 8점 중 하나로 스냅
             for (const item of this.store.elementsMap.values()) {
                 if (item.type !== 'box' || item.id === excludeNodeId) continue;
                 const bLeft = item.left;
@@ -4653,18 +4833,18 @@
                 const bBottom = bTop + item.height;
 
                 if (gridX >= bLeft && gridX <= bRight && gridY >= bTop && gridY <= bBottom) {
-                    const dists = [
-                        { side: 'top', d: gridY - bTop },
-                        { side: 'right', d: bRight - gridX },
-                        { side: 'bottom', d: bBottom - gridY },
-                        { side: 'left', d: gridX - bLeft }
-                    ];
-                    dists.sort((a, b) => a.d - b.d);
-                    const chosenSide = dists[0].side;
-                    const pt = this.store.getNodeAnchorPoint(item, chosenSide);
-                    if (pt) {
-                        return { nodeId: item.id, side: chosenSide, x: pt.x, y: pt.y };
+                    let closest = null;
+                    let closestDist = Infinity;
+                    for (const side of ANCHOR_SIDES) {
+                        const pt = this.store.getNodeAnchorPoint(item, side);
+                        if (!pt) continue;
+                        const dist = Math.hypot(gridX - pt.x, gridY - pt.y);
+                        if (dist < closestDist) {
+                            closestDist = dist;
+                            closest = { nodeId: item.id, side, x: pt.x, y: pt.y };
+                        }
                     }
+                    if (closest) return closest;
                 }
             }
 
@@ -5063,7 +5243,7 @@
                     }
                 }
 
-                // 2-A. 노드 4면 중앙 앵커 핸들 클릭 -> 새 Edge 연결 드래그 시작
+                // 2-A. 노드 8점 앵커 핸들 클릭 -> 새 Edge 연결 드래그 시작
                 const anchorHandle = e.target.closest('.box-anchor');
                 if (anchorHandle && e.button === 0) {
                     const box = anchorHandle.closest('.box');
@@ -5076,7 +5256,7 @@
 
                         if (this.historyManager) this.historyManager.recordActionStart();
 
-                        const previewEl = this.store.createEdgePreview(startPt.x, startPt.y);
+                        const previewEl = this.store.createEdgePreview(startPt, fromSide);
                         document.body.classList.add('is-connecting-edge');
                         box.classList.add('is-edge-source');
 
@@ -5324,7 +5504,7 @@
                     }
                 }
 
-                // 0-B. 노드 4면 중앙 Edge 연결/재연결 드래그 중
+                // 0-B. 노드 8점 Edge 연결/재연결 드래그 중
                 if (this.edgeConnectData && this.edgeConnectData.pointerId === e.pointerId) {
                     const gridPos = this.viewport.screenToGridFloat(e.clientX, e.clientY);
                     const excludeId = this.edgeConnectData.mode === 'create'
@@ -5335,19 +5515,19 @@
                     this.edgeConnectData.snapTarget = snap;
                     this.updateSnapHighlight(snap);
 
-                    const endX = snap ? snap.x : gridPos.x;
-                    const endY = snap ? snap.y : gridPos.y;
+                    const endPt = snap ? { x: snap.x, y: snap.y } : { x: gridPos.x, y: gridPos.y };
+                    const endSide = snap ? snap.side : null;
 
                     if (this.edgeConnectData.mode === 'create') {
-                        const { previewEl, startPt } = this.edgeConnectData;
-                        this.store.applyLineGeometry(previewEl, startPt.x, startPt.y, endX, endY);
+                        const { previewEl, startPt, fromSide } = this.edgeConnectData;
+                        const pts = computeOrthogonalPath(startPt, fromSide, endPt, endSide);
+                        this.store.applyEdgePathGeometry(previewEl, pts);
                     } else if (this.edgeConnectData.mode === 'reconnect') {
-                        const { edgeItem, movingEnd, fixedPt } = this.edgeConnectData;
-                        if (movingEnd === 'start') {
-                            this.store.applyLineGeometry(edgeItem.element, endX, endY, fixedPt.x, fixedPt.y);
-                        } else {
-                            this.store.applyLineGeometry(edgeItem.element, fixedPt.x, fixedPt.y, endX, endY);
-                        }
+                        const { edgeItem, movingEnd, fixedPt, fixedSide } = this.edgeConnectData;
+                        const pts = movingEnd === 'start'
+                            ? computeOrthogonalPath(endPt, endSide, fixedPt, fixedSide)
+                            : computeOrthogonalPath(fixedPt, fixedSide, endPt, endSide);
+                        this.store.applyEdgePathGeometry(edgeItem.element, pts);
                     }
                     return;
                 }
@@ -5951,14 +6131,13 @@
                 this.store.createBoxElement(node.id, x, y, width, height, text, true);
             });
 
-            const validSides = new Set(['top', 'right', 'bottom', 'left']);
             const rawEdges = Array.isArray(data.edges) ? data.edges : [];
             rawEdges.forEach(edge => {
                 const fromItem = this.store.elementsMap.get(edge.fromNode);
                 const toItem = this.store.elementsMap.get(edge.toNode);
                 if (fromItem && fromItem.type === 'box' &&
                     toItem && toItem.type === 'box' &&
-                    validSides.has(edge.fromSide) && validSides.has(edge.toSide)) {
+                    VALID_EDGE_SIDES.has(edge.fromSide) && VALID_EDGE_SIDES.has(edge.toSide)) {
                     this.store.createEdgeElement(edge.id, edge.fromNode, edge.fromSide, edge.toNode, edge.toSide);
                 }
             });

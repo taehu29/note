@@ -166,30 +166,53 @@
             text-decoration: underline;
         }
 
-        /* line 컴포넌트 스타일 */
+        /* line(edge) 컴포넌트 스타일 - 직교 SVG 경로 */
         .line {
             position: absolute;
-            transform-origin: 50% 0;
             --line-thickness: 0.75em;
             --line-color: var(--color-d);
             z-index: 0;
+            pointer-events: none;
         }
 
         .line.is-preview {
-            pointer-events: none;
             opacity: 0.75;
             z-index: 20;
         }
 
-        .line-body {
+        .line-svg {
             position: absolute;
-            box-sizing: border-box;
-            left: calc(-1 * var(--line-thickness) / 2);
-            top: calc(-1 * var(--line-thickness) / 2);
-            width: 0;
-            height: calc(100% + var(--line-thickness));
-            border: calc(var(--line-thickness) / 2) solid var(--line-color);
-            border-radius: calc(var(--line-thickness) / 2);
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            display: block;
+            pointer-events: none;
+        }
+
+        .line-path {
+            fill: none;
+            stroke: var(--line-color);
+            stroke-width: 0.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: stroke;
+            cursor: pointer;
+        }
+
+        .line.is-preview .line-path {
+            pointer-events: none;
+        }
+
+        .line-select-outline {
+            fill: none;
+            stroke: var(--color-e);
+            stroke-width: 1.05;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 0.35 0.25;
+            opacity: 0;
+            pointer-events: none;
         }
 
         /* selected 상태 스타일 */
@@ -211,11 +234,10 @@
 
         .line.selected {
             z-index: 5;
-            cursor: pointer;
         }
 
-        .line.selected .line-body {
-            outline: 3px dashed var(--color-e);
+        .line.selected .line-select-outline {
+            opacity: 1;
         }
 
         /* box 에지 리사이즈 핸들 (단일 선택 시에만 활성화) */
@@ -261,7 +283,7 @@
             cursor: ew-resize;
         }
 
-        /* box 4면 중앙 edge 연결 핸들 (Obsidian Canvas 스타일) */
+        /* box 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치) */
         .box-anchor {
             position: absolute;
             width: 0.75em;
@@ -307,10 +329,14 @@
             display: none !important;
         }
 
-        .box-anchor-top { top: 0; left: 50%; }
-        .box-anchor-right { top: 50%; left: 100%; }
-        .box-anchor-bottom { top: 100%; left: 50%; }
-        .box-anchor-left { top: 50%; left: 0; }
+        .box-anchor-top-left { top: 0; left: min(1em, 50%); }
+        .box-anchor-top-right { top: 0; left: calc(100% - min(1em, 50%)); }
+        .box-anchor-right-top { top: min(1em, 50%); left: 100%; }
+        .box-anchor-right-bottom { top: calc(100% - min(1em, 50%)); left: 100%; }
+        .box-anchor-bottom-left { top: 100%; left: min(1em, 50%); }
+        .box-anchor-bottom-right { top: 100%; left: calc(100% - min(1em, 50%)); }
+        .box-anchor-left-top { top: min(1em, 50%); left: 0; }
+        .box-anchor-left-bottom { top: calc(100% - min(1em, 50%)); left: 0; }
 
         body.is-connecting-edge,
         body.is-connecting-edge * {
@@ -329,6 +355,7 @@
             z-index: 10;
             transform: translate(-50%, -50%);
             display: none;
+            pointer-events: auto;
             cursor: crosshair;
             transition: transform 0.12s ease, background-color 0.12s ease;
         }
@@ -340,16 +367,6 @@
         .line-point:hover {
             transform: translate(-50%, -50%) scale(1.25);
             background-color: var(--color-e);
-        }
-
-        .line-point-start {
-            left: 50%;
-            top: 0;
-        }
-
-        .line-point-end {
-            left: 50%;
-            top: 100%;
         }
 
         body.is-moving-objects,
