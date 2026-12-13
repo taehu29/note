@@ -19,15 +19,6 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{C}^{\\mathrm{op}}) = \\mathrm{Ob}(\\mathcal{C}),\\qquad \\mathrm{Mor}_{\\mathcal{C}^{\\mathrm{op}}}(A,B) = \\mathrm{Mor}_{\\mathcal{C}}(B,A)$</p><p>으로 정의된 $\\mathcal{C}^{\\mathrm{op}}$를 <b>opposite category</b> of $\\mathcal{C}$라 한다. $(\\mathcal{C}^{\\mathrm{op}})^{\\mathrm{op}}=\\mathcal{C}$이다.</p>"
     },
     {
-      "id": "b717peh",
-      "type": "text",
-      "x": 84,
-      "y": 89,
-      "width": 36,
-      "height": 11,
-      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여 $\\mathcal{S} \\subseteq \\mathcal{C}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall A \\in \\mathrm{Ob}(\\mathcal{S}),\\; \\mathrm{id}_{A} \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall f \\in \\mathrm{Mor}(\\mathcal{S}),\\; \\operatorname{dom}f, \\operatorname{cod}f \\in \\mathrm{Ob}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f,g \\in \\mathrm{Mor}(\\mathcal{S})\\; (g \\circ f \\in \\mathrm{Mor}(\\mathcal{C})) \\implies g \\circ f \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><p>를 만족하면 $\\mathcal{S}$를 <b>subcategory</b> of $\\mathcal{C}$라 한다. Subcategory $\\mathcal{S}$에 대하여 inclusion functor $\\mathcal{S} \\hookrightarrow \\mathcal{C}$가 full(따라서 fully faithful)일 때, $\\mathcal{S}$를 <b>full subcategory</b>라 한다. </p>"
-    },
-    {
       "id": "bajd7ka",
       "type": "text",
       "x": 6,
@@ -35,6 +26,15 @@
       "width": 36,
       "height": 47,
       "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f \\colon A \\to B$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\exists f^{-1} \\colon B \\to A,\\;\\bigg\\{\\begin{aligned}&amp; f^{-1 } \\circ f = \\mathrm{id}_{A} \\\\&amp;f \\circ f^{-1} = \\mathrm{id}_{B}\\end{aligned}$</p><p style=\"margin-bottom: 0.5em;\">를 만족하면 $f$를 <b>isomorphism</b>이라 한다. 또한 두 object $A,B$ 사이에 isomorphism이 존재하면, $A,B$는 <b>isomorphic</b>하다고 하며 $A \\cong B$로 표시한다. $\\operatorname{dom} f = \\operatorname{cod} f$일 때 $f$를 <b>endomorphism</b>이라고 하며, 이런 $f$가 isomorphism이면 <b>automorphism</b>이라 한다. </p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B$가</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall g_1,g_2 \\colon A' \\to A,\\; (f \\circ g_1 = f \\circ g_2 \\implies g_1 = g_2)\\qquad$[<i>left cancellative</i>]</p><p style=\"margin-bottom: 0.25em;\">를 만족하면 $f$를 <b>monic</b>(<i>monomorphism</i>)이라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall g_1,g_2 \\colon B \\to B',\\; (g_1 \\circ f = g_2 \\circ f \\implies g_1 = g_2)\\mkern22mu$[<i>right cancellative</i>]</p><p style=\"margin-bottom: 0.5em;\">를 만족하면 $f$를 <b>epic</b>(<i>epimorphism</i>)이라 한다.</p></div></div></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$r \\circ s = \\mathrm{id}_{A}$이면 $s$를 <b>section</b>(<i>right inverse</i>), $r$을 <b>retraction</b>(<i>left inverse</i>)이라 한다. 이 때, section은 monic, retraction은 epic이다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(<i>post-composition</i>)</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$(<i>pre-composition</i>)</p></div></div><p style=\"margin-bottom: 0.25em;\">으로 정의한다. 이 때,</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p>$f \\text{ is monic}\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f_\\ast \\text{ is injective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p>$f \\text{ is epic} \\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is surjective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3)</span><div class=\"bullet-content\"><p>$f \\text{ is retraction} \\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f_\\ast \\text{ is surjective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4)</span><div class=\"bullet-content\"><p>$f \\text{ is section} \\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is injective}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">5)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$\\begin{aligned}[t] f \\text{ is isomorphism} &amp;\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_{\\ast} \\text{ is bijective}\\\\[-0.25em] &amp;\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^{\\ast}\\text{ is bijective}\\end{aligned}$</p></div></div></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">5.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic, $\\quad f,g$는 epic $\\implies g \\circ f$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g \\circ f$는 section $\\implies\\! f$는 section, $\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div></div></div>"
+    },
+    {
+      "id": "bxw5ljf",
+      "type": "text",
+      "x": 82,
+      "y": 100,
+      "width": 36,
+      "height": 6,
+      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><p>특히, identity morphism만 존재하는 category를 <b>discrete category</b>라 한다.</p>"
     },
     {
       "id": "bmt48ab",
@@ -49,19 +49,19 @@
       "id": "btmavdy",
       "type": "text",
       "x": 82,
-      "y": 117,
+      "y": 108,
       "width": 36,
       "height": 10,
       "text": "<p style=\"margin-bottom: 0.5em;\">Group(또는 monoid) $G$에 대하여 one-object groupoid $\\mathrm{B}G$를</p><p style=\"text-align: center; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathrm{B}G)=\\ast,\\quad \\operatorname{Hom}(\\ast,\\ast)=G$</p><p>과 같이 정의한다. Functor $\\mathrm{B}G \\to \\mathcal{C}$를 group action이라 한다.</p>"
     },
     {
-      "id": "bxw5ljf",
+      "id": "b717peh",
       "type": "text",
       "x": 82,
-      "y": 129,
+      "y": 132,
       "width": 36,
       "height": 11,
-      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><p>특히, identity morphism만 존재하는 category를 <b>discrete category</b>라 한다.</p>"
+      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여 $\\mathcal{S} \\subseteq \\mathcal{C}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall A \\in \\mathrm{Ob}(\\mathcal{S}),\\; \\mathrm{id}_{A} \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall f \\in \\mathrm{Mor}(\\mathcal{S}),\\; \\operatorname{dom}f, \\operatorname{cod}f \\in \\mathrm{Ob}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f,g \\in \\mathrm{Mor}(\\mathcal{S})\\; (g \\circ f \\in \\mathrm{Mor}(\\mathcal{C})) \\implies g \\circ f \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><p>를 만족하면 $\\mathcal{S}$를 <b>subcategory</b> of $\\mathcal{C}$라 한다. Subcategory $\\mathcal{S}$에 대하여 inclusion functor $\\mathcal{S} \\hookrightarrow \\mathcal{C}$가 full(따라서 fully faithful)일 때, $\\mathcal{S}$를 <b>full subcategory</b>라 한다. </p>"
     },
     {
       "id": "bhbvdo7",
@@ -91,13 +91,13 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의된 $\\mathcal{D}^{\\mathcal{C}}$를 <b>functor category</b>라 한다.</p><p style=\"padding-left: 2em;\"><br></p>"
     },
     {
-      "id": "bd2n2ni",
+      "id": "bjaf209",
       "type": "text",
       "x": 82,
-      "y": 168,
+      "y": 165,
       "width": 36,
-      "height": 7,
-      "text": "<p>Faithful functor $U \\colon \\mathcal{C} \\to \\mathbf{Set}$를 <b>forgetful functor</b>라 한다. Forgetful functor가 존재하면 $\\mathcal{C}$를 <b>concrete category</b>라 한다.</p>"
+      "height": 21,
+      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D},\\mathcal{E}$와 functor $F \\colon \\mathcal{C} \\to \\mathcal{E},\\; G \\colon \\mathcal{D} \\to \\mathcal{E}$에 대하여</p><p style=\"padding-left: 1em;\">$\\mathrm{Ob}(F \\!\\downarrow\\!G)$ : $(A,B,f)\\quad$where $A \\in \\mathrm{Ob}(\\mathcal{C}),\\; B \\in \\mathrm{Ob}(\\mathcal{D}),\\; f \\colon F(A) \\to G(B)$</p><p style=\"padding-left: 1em; margin-bottom: 0.5em;\">$\\mathrm{Mor}(F \\!\\downarrow\\!G)$ : $(h,k)\\quad$where $h \\colon A \\to A',\\; k \\colon B \\to B'$, satisfying</p><p style=\"padding-left: 1em; text-align: center; margin-bottom: 0.5em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$G(B)$};\n\\node at (-3,-2) {$F(A')$};\n\\node at (3,-2) {$G(B')$};\n\\draw[-&gt;,shorten=1.8] (-3,2) -- node[above] {$\\scriptstyle f$} (3,2);\n\\draw[-&gt;,shorten=1.8] (-3,-2) -- node[below] {$\\scriptstyle f$} (3,-2);\n\\draw[-&gt;,shorten=1] (-3,2) -- node[xshift=-1] {$\\scriptstyle F(h)$} (-3,-2);\n\\draw[-&gt;,shorten=1] (3,2) -- node[xshift=1] {$\\scriptstyle G(k)$} (3,-2);\n\\node at (0,0) {$\\circlearrowright$}\n\\end{tikzpicture}</p><p>으로 정의된 category $F \\!\\downarrow\\!G$를 <b>comma category</b>라 한다.</p><p style=\"margin-bottom: 0.5em;\">$A \\in \\mathcal{C}$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\mathcal{C}\\!\\downarrow\\! A =\\mathrm{id}_{\\mathcal{C}} \\!\\downarrow (1\\mkern-7mu 1 \\!\\to\\! A) \\qquad$$A\\!\\downarrow\\! \\mathcal{C} =(1\\mkern-7mu 1 \\!\\to\\! A)\\!\\downarrow \\mathrm{id}_{\\mathcal{C}}$</p><p>를 각각 <b>slice category</b>, <b>coslice category</b>라 한다.</p>"
     },
     {
       "id": "b87xsbc",
@@ -109,13 +109,13 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Functor $F,G \\colon \\mathcal{C} \\to \\mathcal{D}$에 대하여 class function</p><p style=\"text-align: center;\">$\\begin{aligned} \\eta \\colon \\mathrm{Ob}(\\mathcal{C}) &amp; \\to \\mathrm{Mor}(\\mathcal{D}) \\\\[-0.25em] A\\quad &amp; \\mapsto \\quad\\eta_{A}\\quad \\in \\mathrm{Hom}_{\\mathcal{D}}(F(A),G(A)) \\end{aligned}$</p><p>가 다음 조건</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\forall f \\in \\mathrm{Hom}_{\\mathcal{C}}(A,B),\\;\\eta_{A} \\circ G(f) = F(f) \\circ \\eta_{B}$</p><p style=\"text-align: center; margin-bottom: 0.75em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$F(B)$};\n\\node at (-3,-2) {$G(A)$};\n\\node at (3,-2) {$G(B)$};\n\\draw[-&gt;] (-1.25,2) -- node[above] {$\\scriptstyle F(f)$} (1.25,2);\n\\draw[-&gt;] (-1.25,-2) -- node[below] {$\\scriptstyle G(f)$} (1.25,-2);\n\\draw[-&gt;] (-3,1) -- node[left] {$\\scriptstyle \\eta_{A}$} (-3,-1);\n\\draw[-&gt;] (3,1) -- node[right] {$\\scriptstyle \\eta_{B}$} (3,-1);\n\\end{tikzpicture}</p><p style=\"margin-bottom: 1em;\">을 만족하면 $\\eta$를 <b>natural transformation</b>이라 하고, $\\eta \\colon F \\Rightarrow G$로 표시한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>모든 $A \\in \\mathrm{Ob(\\mathcal{C})}$에 대하여 $\\eta_{A}$가 isomorphism이면, $\\eta$를 <b>natural isomorphism</b>이라 한다.</p></div></div><p><br></p>"
     },
     {
-      "id": "bjaf209",
+      "id": "bd2n2ni",
       "type": "text",
       "x": 82,
-      "y": 179,
+      "y": 191,
       "width": 36,
-      "height": 21,
-      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D},\\mathcal{E}$와 functor $F \\colon \\mathcal{C} \\to \\mathcal{E},\\; G \\colon \\mathcal{D} \\to \\mathcal{E}$에 대하여</p><p style=\"padding-left: 1em;\">$\\mathrm{Ob}(F \\!\\downarrow\\!G)$ : $(A,B,f)\\quad$where $A \\in \\mathrm{Ob}(\\mathcal{C}),\\; B \\in \\mathrm{Ob}(\\mathcal{D}),\\; f \\colon F(A) \\to G(B)$</p><p style=\"padding-left: 1em; margin-bottom: 0.5em;\">$\\mathrm{Mor}(F \\!\\downarrow\\!G)$ : $(h,k)\\quad$where $h \\colon A \\to A',\\; k \\colon B \\to B'$, satisfying</p><p style=\"padding-left: 1em; text-align: center; margin-bottom: 0.5em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$G(B)$};\n\\node at (-3,-2) {$F(A')$};\n\\node at (3,-2) {$G(B')$};\n\\draw[-&gt;,shorten=1.8] (-3,2) -- node[above] {$\\scriptstyle f$} (3,2);\n\\draw[-&gt;,shorten=1.8] (-3,-2) -- node[below] {$\\scriptstyle f$} (3,-2);\n\\draw[-&gt;,shorten=1] (-3,2) -- node[xshift=-1] {$\\scriptstyle F(h)$} (-3,-2);\n\\draw[-&gt;,shorten=1] (3,2) -- node[xshift=1] {$\\scriptstyle G(k)$} (3,-2);\n\\node at (0,0) {$\\circlearrowright$}\n\\end{tikzpicture}</p><p>으로 정의된 category $F \\!\\downarrow\\!G$를 <b>comma category</b>라 한다.</p><p style=\"margin-bottom: 0.5em;\">$A \\in \\mathcal{C}$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\mathcal{C}\\!\\downarrow\\! A =\\mathrm{id}_{\\mathcal{C}} \\!\\downarrow (1\\mkern-7mu 1 \\!\\to\\! A) \\qquad$$A\\!\\downarrow\\! \\mathcal{C} =(1\\mkern-7mu 1 \\!\\to\\! A)\\!\\downarrow \\mathrm{id}_{\\mathcal{C}}$</p><p>를 각각 <b>slice category</b>, <b>coslice category</b>라 한다.</p>"
+      "height": 7,
+      "text": "<p>Faithful functor $U \\colon \\mathcal{C} \\to \\mathbf{Set}$를 <b>forgetful functor</b>라 한다. Forgetful functor가 존재하면 $\\mathcal{C}$를 <b>concrete category</b>라 한다.</p>"
     },
     {
       "id": "bix69q1",
