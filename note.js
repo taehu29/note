@@ -1274,19 +1274,12 @@
         return !(bRight < mLeft || bLeft > mRight || bBottom < mTop || bTop > mBottom);
     }
 
-    function isLineItemIntersecting(item, mLeft, mTop, mRight, mBottom) {
-        const left = item.left;
-        const top = item.top;
-        const width = item.width;
-        const height = item.height;
+    function isEdgeItemIntersecting(edgeItem, store, mLeft, mTop, mRight, mBottom) {
+        if (!edgeItem || !store) return false;
+        const pts = store.getEdgeEndpoints(edgeItem);
+        if (!pts) return false;
 
-        if (isNaN(left) || isNaN(top) || isNaN(width) || isNaN(height)) return false;
-        if (width === 0 && height === 0) return false;
-
-        const x1 = left + 0.5;
-        const y1 = top + 0.5;
-        const x2 = x1 + width;
-        const y2 = y1 + height;
+        const { x1, y1, x2, y2 } = pts;
 
         // 1. AABB 빠른 탈락 검사
         const minX = Math.min(x1, x2);
@@ -1300,7 +1293,7 @@
 
         // 2. 끝점이 사각형 내부에 있는 경우
         if ((x1 >= mLeft && x1 <= mRight && y1 >= mTop && y1 <= mBottom) ||
-            (x2 >= mLeft && x2 <= mRight && y2 <= mTop && y2 <= mBottom)) {
+            (x2 >= mLeft && x2 <= mRight && y2 >= mTop && y2 <= mBottom)) {
             return true;
         }
 
@@ -1594,6 +1587,14 @@
                 boxDiv.appendChild(handle);
             });
 
+            // 4면 중앙 edge 연결 핸들 (Obsidian Canvas 스타일)
+            ['top', 'right', 'bottom', 'left'].forEach(side => {
+                const anchor = document.createElement('div');
+                anchor.className = `box-anchor box-anchor-${side}`;
+                anchor.dataset.side = side;
+                boxDiv.appendChild(anchor);
+            });
+
             this.gridEl.appendChild(boxDiv);
             return boxDiv;
         }
@@ -1636,73 +1637,119 @@
             return boxDiv;
         }
 
-        createLinePreview(left, top) {
-            const lineId = this.generateId('l');
-            const lineDiv = document.createElement('div');
-            lineDiv.className = 'line';
-            lineDiv.id = lineId;
-            lineDiv.dataset.left = left;
-            lineDiv.dataset.top = top;
-            lineDiv.dataset.width = 0;
-            lineDiv.dataset.height = 0;
+        getNodeAnchorPoint(nodeItem, side) {
+            if (!nodeItem) return null;
+            const x = nodeItem.left;
+            const y = nodeItem.top;
+            const w = nodeItem.width;
+            const h = nodeItem.height;
+            switch (side) {
+                case 'top': return { x: x + w / 2, y };
+                case 'right': return { x: x + w, y: y + h / 2 };
+                case 'bottom': return { x: x + w / 2, y: y + h };
+                case 'left': return { x, y: y + h / 2 };
+                default: return null;
+            }
+        }
+
+        getEdgeEndpoints(edgeItem) {
+            if (!edgeItem) return null;
+            const fromItem = this.elementsMap.get(edgeItem.fromNode);
+            const toItem = this.elementsMap.get(edgeItem.toNode);
+            if (!fromItem || fromItem.type !== 'box' || !toItem || toItem.type !== 'box') {
+                return null;
+            }
+            const p1 = this.getNodeAnchorPoint(fromItem, edgeItem.fromSide);
+            const p2 = this.getNodeAnchorPoint(toItem, edgeItem.toSide);
+            if (!p1 || !p2) return null;
+            return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y };
+        }
+
+        applyLineGeometry(edgeDiv, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const length = Math.hypot(dx, dy);
+            const angle = Math.atan2(-dx, dy);
+
+            edgeDiv.style.left = `${x1}em`;
+            edgeDiv.style.top = `${y1}em`;
+            edgeDiv.style.width = '0';
+            edgeDiv.style.height = `${length}em`;
+            edgeDiv.style.transform = `rotate(${angle}rad)`;
+        }
+
+        createEdgePreview(x1, y1) {
+            const edgeDiv = document.createElement('div');
+            edgeDiv.className = 'line is-preview';
 
             const lineBody = document.createElement('div');
             lineBody.className = 'line-body';
-            lineDiv.appendChild(lineBody);
+            edgeDiv.appendChild(lineBody);
+
+            this.gridEl.appendChild(edgeDiv);
+            this.applyLineGeometry(edgeDiv, x1, y1, x1, y1);
+            return edgeDiv;
+        }
+
+        createEdgeElement(id, fromNode, fromSide, toNode, toSide) {
+            const edgeId = id || this.generateId('e');
+            const edgeDiv = document.createElement('div');
+            edgeDiv.className = 'line';
+            edgeDiv.id = edgeId;
+
+            const lineBody = document.createElement('div');
+            lineBody.className = 'line-body';
+            edgeDiv.appendChild(lineBody);
 
             ['start', 'end'].forEach(point => {
                 const handle = document.createElement('div');
                 handle.className = `line-point line-point-${point}`;
                 handle.dataset.point = point;
-                lineDiv.appendChild(handle);
+                edgeDiv.appendChild(handle);
             });
 
-            this.gridEl.appendChild(lineDiv);
-            this.updateLineVisual(lineDiv);
-            return lineDiv;
-        }
-
-        registerLineElement(lineDiv, left, top, width, height) {
             const item = {
-                id: lineDiv.id,
-                type: 'line',
-                left,
-                top,
-                width,
-                height,
-                element: lineDiv
+                id: edgeId,
+                type: 'edge',
+                fromNode,
+                fromSide,
+                toNode,
+                toSide,
+                element: edgeDiv
             };
 
-            this.elementsMap.set(lineDiv.id, item);
-            this.viewport.ensureGridSize(Math.max(left, left + width), Math.max(top, top + height));
-            return item;
+            this.elementsMap.set(edgeId, item);
+            this.gridEl.appendChild(edgeDiv);
+            this.updateEdgeVisual(item);
+            return edgeDiv;
         }
 
-        createLineElement(id, left, top, width, height) {
-            const lineDiv = this.createLinePreview(left, top);
-            if (id) lineDiv.id = id;
-            lineDiv.dataset.width = width;
-            lineDiv.dataset.height = height;
-            this.updateLineVisual(lineDiv);
-
-            this.registerLineElement(lineDiv, left, top, width, height);
-            return lineDiv;
+        updateEdgeVisual(edgeItemOrEl) {
+            const item = (edgeItemOrEl && edgeItemOrEl.element)
+                ? edgeItemOrEl
+                : (edgeItemOrEl ? this.elementsMap.get(edgeItemOrEl.id) : null);
+            if (!item || item.type !== 'edge') return;
+            const pts = this.getEdgeEndpoints(item);
+            if (!pts) return;
+            this.applyLineGeometry(item.element, pts.x1, pts.y1, pts.x2, pts.y2);
         }
 
-        updateLineVisual(lineDiv) {
-            const left = parseFloat(lineDiv.dataset.left) || 0;
-            const top = parseFloat(lineDiv.dataset.top) || 0;
-            const width = parseFloat(lineDiv.dataset.width) || 0;
-            const height = parseFloat(lineDiv.dataset.height) || 0;
+        updateEdgesForNode(nodeId) {
+            this.elementsMap.forEach(item => {
+                if (item.type === 'edge' && (item.fromNode === nodeId || item.toNode === nodeId)) {
+                    this.updateEdgeVisual(item);
+                }
+            });
+        }
 
-            const length = Math.hypot(width, height);
-            const angle = Math.atan2(-width, height);
-
-            lineDiv.style.left = `${left + 0.5}em`;
-            lineDiv.style.top = `${top + 0.5}em`;
-            lineDiv.style.width = '0';
-            lineDiv.style.height = `${length}em`;
-            lineDiv.style.transform = `rotate(${angle}rad)`;
+        hasDuplicateEdge(fromNode, fromSide, toNode, toSide, excludeEdgeId = null) {
+            for (const item of this.elementsMap.values()) {
+                if (item.type !== 'edge' || item.id === excludeEdgeId) continue;
+                const sameDir = (item.fromNode === fromNode && item.fromSide === fromSide && item.toNode === toNode && item.toSide === toSide);
+                const revDir = (item.fromNode === toNode && item.fromSide === toSide && item.toNode === fromNode && item.toSide === fromSide);
+                if (sameDir || revDir) return true;
+            }
+            return false;
         }
 
         renderSingleBox(item) {
@@ -1802,12 +1849,22 @@
 
         removeElement(id) {
             const item = this.elementsMap.get(id);
-            if (item) {
-                if (item.element && item.element.parentNode) {
-                    item.element.parentNode.removeChild(item.element);
-                }
-                this.elementsMap.delete(id);
+            if (!item) return;
+
+            if (item.type === 'box') {
+                const connectedEdgeIds = [];
+                this.elementsMap.forEach((other, otherId) => {
+                    if (other.type === 'edge' && (other.fromNode === id || other.toNode === id)) {
+                        connectedEdgeIds.push(otherId);
+                    }
+                });
+                connectedEdgeIds.forEach(edgeId => this.removeElement(edgeId));
             }
+
+            if (item.element && item.element.parentNode) {
+                item.element.parentNode.removeChild(item.element);
+            }
+            this.elementsMap.delete(id);
         }
     }
 
@@ -1907,28 +1964,37 @@
         }
 
         captureSnapshot() {
-            const list = [];
+            const nodes = [];
+            const edges = [];
             this.store.elementsMap.forEach(item => {
-                let textContent = '';
                 if (item.type === 'box') {
+                    let textContent = '';
                     if (item.element && item.element.classList.contains('is-editing')) {
                         const textEl = item.element.querySelector('.box-text');
                         textContent = textEl ? serializeHtmlToText(textEl) : (item.text || '');
                     } else {
                         textContent = item.text || '';
                     }
+                    nodes.push({
+                        id: item.id,
+                        type: 'text',
+                        x: item.left,
+                        y: item.top,
+                        width: item.width,
+                        height: item.height,
+                        text: textContent
+                    });
+                } else if (item.type === 'edge') {
+                    edges.push({
+                        id: item.id,
+                        fromNode: item.fromNode,
+                        fromSide: item.fromSide,
+                        toNode: item.toNode,
+                        toSide: item.toSide
+                    });
                 }
-                list.push({
-                    id: item.id,
-                    type: item.type,
-                    left: item.left,
-                    top: item.top,
-                    width: item.width,
-                    height: item.height,
-                    text: textContent
-                });
             });
-            return JSON.stringify(list);
+            return JSON.stringify({ nodes, edges });
         }
 
         recordActionStart() {
@@ -1963,62 +2029,82 @@
 
         restoreSnapshot(jsonStr) {
             if (!jsonStr) return;
-            const list = JSON.parse(jsonStr);
-            const targetMap = new Map();
-            list.forEach(item => targetMap.set(item.id, item));
+            const parsed = JSON.parse(jsonStr);
+            const nodes = Array.isArray(parsed) ? parsed.filter(it => it.type === 'box') : (parsed.nodes || []);
+            const edges = Array.isArray(parsed) ? [] : (parsed.edges || []);
 
-            // 1. 현재 DOM/elementsMap에 있지만 스냅샷에 없는 요소 삭제
+            const targetNodeIds = new Set(nodes.map(n => n.id));
+            const targetEdgeIds = new Set(edges.map(e => e.id));
+
+            // 1. 스냅샷에 없는 edge 먼저 삭제, 이후 없는 box 삭제
             const currentIds = Array.from(this.store.elementsMap.keys());
             currentIds.forEach(id => {
-                if (!targetMap.has(id)) {
-                    const data = this.store.elementsMap.get(id);
-                    if (data && data.element) {
-                        this.selectionManager.selectedElements.delete(data.element);
-                    }
+                const data = this.store.elementsMap.get(id);
+                if (data && data.type === 'edge' && !targetEdgeIds.has(id)) {
+                    if (data.element) this.selectionManager.selectedElements.delete(data.element);
+                    this.store.removeElement(id);
+                }
+            });
+            Array.from(this.store.elementsMap.keys()).forEach(id => {
+                const data = this.store.elementsMap.get(id);
+                if (data && data.type === 'box' && !targetNodeIds.has(id)) {
+                    if (data.element) this.selectionManager.selectedElements.delete(data.element);
                     this.store.removeElement(id);
                 }
             });
 
-            // 2. 스냅샷에 있는 요소 복원 및 속성 갱신
-            list.forEach(item => {
-                let existing = this.store.elementsMap.get(item.id);
-                if (!existing) {
-                    if (item.type === 'box') {
-                        this.store.createBoxElement(item.id, item.left, item.top, item.width, item.height, item.text || '');
-                    } else if (item.type === 'line') {
-                        this.store.createLineElement(item.id, item.left, item.top, item.width, item.height);
-                    }
-                } else {
-                    existing.left = item.left;
-                    existing.top = item.top;
-                    existing.width = item.width;
-                    existing.height = item.height;
+            // 2. nodes 생성 및 갱신 (edges보다 먼저 복원하여 참조 무결성 보장)
+            nodes.forEach(node => {
+                const x = node.x ?? node.left ?? 0;
+                const y = node.y ?? node.top ?? 0;
+                const width = node.width ?? 1;
+                const height = node.height ?? 1;
+                const text = node.text ?? '';
 
-                    const textChanged = (existing.text !== (item.text || ''));
-                    existing.text = item.text || '';
+                const existing = this.store.elementsMap.get(node.id);
+                if (!existing) {
+                    this.store.createBoxElement(node.id, x, y, width, height, text);
+                } else {
+                    existing.left = x;
+                    existing.top = y;
+                    existing.width = width;
+                    existing.height = height;
+
+                    const textChanged = (existing.text !== text);
+                    existing.text = text;
 
                     const el = existing.element;
-                    el.dataset.left = item.left;
-                    el.dataset.top = item.top;
-                    el.dataset.width = item.width;
-                    el.dataset.height = item.height;
+                    el.dataset.left = x;
+                    el.dataset.top = y;
+                    el.dataset.width = width;
+                    el.dataset.height = height;
+                    el.style.left = `${x}em`;
+                    el.style.top = `${y}em`;
+                    el.style.width = `${width}em`;
+                    el.style.height = `${height}em`;
 
-                    if (item.type === 'box') {
-                        el.style.left = `${item.left}em`;
-                        el.style.top = `${item.top}em`;
-                        el.style.width = `${item.width}em`;
-                        el.style.height = `${item.height}em`;
-                        const textEl = el.querySelector('.box-text');
-                        if (textEl && textChanged) {
-                            textEl.innerHTML = parseMathToHtml(item.text || '');
-                        }
-                    } else if (item.type === 'line') {
-                        this.store.updateLineVisual(el);
+                    const textEl = el.querySelector('.box-text');
+                    if (textEl && textChanged) {
+                        textEl.innerHTML = parseMathToHtml(text);
                     }
                 }
             });
 
-            // 3. 선택 상태 정리
+            // 3. edges 생성 및 갱신
+            edges.forEach(edge => {
+                const existing = this.store.elementsMap.get(edge.id);
+                if (!existing) {
+                    this.store.createEdgeElement(edge.id, edge.fromNode, edge.fromSide, edge.toNode, edge.toSide);
+                } else {
+                    existing.fromNode = edge.fromNode;
+                    existing.fromSide = edge.fromSide;
+                    existing.toNode = edge.toNode;
+                    existing.toSide = edge.toSide;
+                    this.store.updateEdgeVisual(existing);
+                }
+            });
+
+            // 4. 선택 상태 정리
             this.selectionManager.selectedElements.forEach(el => {
                 if (!el.isConnected) {
                     this.selectionManager.selectedElements.delete(el);
@@ -2026,14 +2112,16 @@
             });
             this.selectionManager.updateUI();
 
-            // 4. 그리드 크기 갱신
+            // 5. 그리드 크기 갱신
             let maxCol = 0;
             let maxRow = 0;
             this.store.elementsMap.forEach(item => {
-                const right = Math.max(item.left, item.left + item.width);
-                const bottom = Math.max(item.top, item.top + item.height);
-                if (right > maxCol) maxCol = right;
-                if (bottom > maxRow) maxRow = bottom;
+                if (item.type === 'box') {
+                    const right = item.left + item.width;
+                    const bottom = item.top + item.height;
+                    if (right > maxCol) maxCol = right;
+                    if (bottom > maxRow) maxRow = bottom;
+                }
             });
             this.viewport.ensureGridSize(maxCol, maxRow);
         }
@@ -4401,12 +4489,11 @@
             this.store = store;
             this.selectionManager = selectionManager;
             this.textEditor = textEditor;
-            this.currentMode = null; // 'box' | 'line' | null
+            this.currentMode = null; // 'box' | null
             this.interactionManager = null;
 
             this.cancelBtn = document.getElementById('add-mode-cancel-btn');
             this.addBoxBtn = document.getElementById('add-box-btn');
-            this.addLineBtn = document.getElementById('add-line-btn');
 
             this.init();
         }
@@ -4429,34 +4516,20 @@
                     this.setMode(this.currentMode === 'box' ? null : 'box');
                 });
             }
-
-            if (this.addLineBtn) {
-                this.addLineBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.setMode(this.currentMode === 'line' ? null : 'line');
-                });
-            }
         }
 
         setMode(mode) {
             this.currentMode = mode;
-            if (mode === 'box' || mode === 'line') {
+            if (mode === 'box') {
                 if (this.selectionManager) {
                     this.selectionManager.clear();
                 }
                 document.body.classList.add('add-mode-active');
-                if (mode === 'box') {
-                    this.addBoxBtn?.classList.add('active');
-                    this.addLineBtn?.classList.remove('active');
-                } else {
-                    this.addLineBtn?.classList.add('active');
-                    this.addBoxBtn?.classList.remove('active');
-                }
+                this.addBoxBtn?.classList.add('active');
             } else {
                 this.currentMode = null;
                 document.body.classList.remove('add-mode-active');
                 this.addBoxBtn?.classList.remove('active');
-                this.addLineBtn?.classList.remove('active');
 
                 // 진행 중이던 그리기 프리뷰 정리
                 if (this.interactionManager) {
@@ -4486,6 +4559,9 @@
 
             // 드래그 생성 상태 { type, pointerId, startCellX, startCellY, element }
             this.drawInfo = null;
+
+            // 노드 4면 중앙 edge 연결/재연결 상태
+            this.edgeConnectData = null;
 
             // 마키 영역 선택 DOM
             this.marqueeEl = document.getElementById('selection-marquee');
@@ -4526,6 +4602,91 @@
                 this.drawInfo = null;
                 this.viewport.hideTooltip();
             }
+        }
+
+        clearSnapHighlight() {
+            document.querySelectorAll('.box-anchor.is-snap-target').forEach(el => {
+                el.classList.remove('is-snap-target');
+            });
+        }
+
+        updateSnapHighlight(snapTarget) {
+            this.clearSnapHighlight();
+            if (snapTarget) {
+                const boxEl = document.getElementById(snapTarget.nodeId);
+                const anchorEl = boxEl?.querySelector(`.box-anchor-${snapTarget.side}`);
+                if (anchorEl) {
+                    anchorEl.classList.add('is-snap-target');
+                }
+            }
+        }
+
+        findEdgeSnapTarget(gridX, gridY, excludeNodeId) {
+            const sides = ['top', 'right', 'bottom', 'left'];
+            const ANCHOR_SNAP_RADIUS = 1.2;
+
+            let bestAnchor = null;
+            let bestDist = ANCHOR_SNAP_RADIUS;
+
+            // 1. 앵커 핸들 근처 직접 스냅 우선
+            this.store.elementsMap.forEach(item => {
+                if (item.type !== 'box' || item.id === excludeNodeId) return;
+                for (const side of sides) {
+                    const pt = this.store.getNodeAnchorPoint(item, side);
+                    if (!pt) continue;
+                    const dist = Math.hypot(gridX - pt.x, gridY - pt.y);
+                    if (dist <= bestDist) {
+                        bestDist = dist;
+                        bestAnchor = { nodeId: item.id, side, x: pt.x, y: pt.y };
+                    }
+                }
+            });
+
+            if (bestAnchor) return bestAnchor;
+
+            // 2. 노드 영역 내부에 포인터가 있을 때 가장 가까운 변의 중앙으로 스냅
+            for (const item of this.store.elementsMap.values()) {
+                if (item.type !== 'box' || item.id === excludeNodeId) continue;
+                const bLeft = item.left;
+                const bTop = item.top;
+                const bRight = bLeft + item.width;
+                const bBottom = bTop + item.height;
+
+                if (gridX >= bLeft && gridX <= bRight && gridY >= bTop && gridY <= bBottom) {
+                    const dists = [
+                        { side: 'top', d: gridY - bTop },
+                        { side: 'right', d: bRight - gridX },
+                        { side: 'bottom', d: bBottom - gridY },
+                        { side: 'left', d: gridX - bLeft }
+                    ];
+                    dists.sort((a, b) => a.d - b.d);
+                    const chosenSide = dists[0].side;
+                    const pt = this.store.getNodeAnchorPoint(item, chosenSide);
+                    if (pt) {
+                        return { nodeId: item.id, side: chosenSide, x: pt.x, y: pt.y };
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        cancelEdgeConnect() {
+            if (!this.edgeConnectData) return;
+            const data = this.edgeConnectData;
+            if (data.pointerId !== undefined) {
+                try { document.body.releasePointerCapture(data.pointerId); } catch (_) { }
+            }
+            this.clearSnapHighlight();
+            document.body.classList.remove('is-connecting-edge');
+            if (data.sourceBox) data.sourceBox.classList.remove('is-edge-source');
+            if (data.mode === 'create' && data.previewEl) {
+                data.previewEl.remove();
+            } else if (data.mode === 'reconnect' && data.edgeItem) {
+                this.store.updateEdgeVisual(data.edgeItem);
+            }
+            if (this.historyManager) this.historyManager.discardActionStart();
+            this.edgeConnectData = null;
         }
 
         showContextMenu(clientX, clientY, targetMode = 'canvas', hasSelection = false) {
@@ -4712,8 +4873,6 @@
                         }
                     } else if (action === 'create-box') {
                         this.addModeManager.setMode('box');
-                    } else if (action === 'create-line') {
-                        this.addModeManager.setMode('line');
                     } else if (action === 'delete-selected') {
                         this.selectionManager.deleteSelected(this.store, this.historyManager);
                     } else if (action === 'export-json') {
@@ -4794,6 +4953,9 @@
                             if (this.drawInfo.element) this.drawInfo.element.remove();
                             this.drawInfo = null;
                             this.viewport.hideTooltip();
+                        }
+                        if (this.edgeConnectData) {
+                            this.cancelEdgeConnect();
                         }
                         if (this.marqueeData) {
                             if (this.marqueeEl) this.marqueeEl.style.display = 'none';
@@ -4898,95 +5060,82 @@
                         try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
                         this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, 'W: 1em, H: 1em', 0);
                         return;
-                    } else if (this.addModeManager.currentMode === 'line') {
-                        const lineDiv = this.store.createLinePreview(startCellX, startCellY);
-                        this.drawInfo = {
-                            type: 'line',
-                            pointerId: e.pointerId,
-                            startCellX,
-                            startCellY,
-                            element: lineDiv
-                        };
-                        try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
-                        this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, 'W: 0em, H: 0em', 0);
-                        return;
                     }
                 }
 
-                // 2-A. 선(Line) 끝점 핸들 클릭 (단일 선택된 Line) - Vertex Sharing(꼭짓점 공유) 준비
-                const linePoint = e.target.closest('.line-point');
-                if (linePoint && e.button === 0) {
-                    const line = linePoint.closest('.line');
-                    if (line && this.selectionManager.selectedElements.size === 1) {
+                // 2-A. 노드 4면 중앙 앵커 핸들 클릭 -> 새 Edge 연결 드래그 시작
+                const anchorHandle = e.target.closest('.box-anchor');
+                if (anchorHandle && e.button === 0) {
+                    const box = anchorHandle.closest('.box');
+                    const fromItem = box ? this.store.elementsMap.get(box.id) : null;
+                    const fromSide = anchorHandle.dataset.side;
+                    const startPt = this.store.getNodeAnchorPoint(fromItem, fromSide);
+                    if (box && fromItem && startPt) {
                         e.stopPropagation();
                         e.preventDefault();
-                        const pointType = linePoint.dataset.point; // 'start' | 'end'
-                        const left = parseInt(line.dataset.left) || 0;
-                        const top = parseInt(line.dataset.top) || 0;
-                        const width = parseInt(line.dataset.width) || 0;
-                        const height = parseInt(line.dataset.height) || 0;
-
-                        const targetX = pointType === 'start' ? left : left + width;
-                        const targetY = pointType === 'start' ? top : top + height;
-
-                        // 공유된 다른 Line의 끝점 검색 (Vertex Sharing)
-                        const connectedPoints = [];
-                        this.store.elementsMap.forEach(item => {
-                            if (item.type === 'line' && item.id !== line.id) {
-                                const lLeft = item.left;
-                                const lTop = item.top;
-                                const lWidth = item.width;
-                                const lHeight = item.height;
-
-                                if (lLeft === targetX && lTop === targetY) {
-                                    connectedPoints.push({
-                                        element: item.element,
-                                        id: item.id,
-                                        pointType: 'start',
-                                        startLeft: lLeft,
-                                        startTop: lTop,
-                                        startWidth: lWidth,
-                                        startHeight: lHeight
-                                    });
-                                }
-                                if ((lLeft + lWidth) === targetX && (lTop + lHeight) === targetY) {
-                                    connectedPoints.push({
-                                        element: item.element,
-                                        id: item.id,
-                                        pointType: 'end',
-                                        startLeft: lLeft,
-                                        startTop: lTop,
-                                        startWidth: lWidth,
-                                        startHeight: lHeight
-                                    });
-                                }
-                            }
-                        });
 
                         if (this.historyManager) this.historyManager.recordActionStart();
 
-                        this.resizeData = {
-                            type: 'line-point',
-                            pointType,
-                            element: line,
+                        const previewEl = this.store.createEdgePreview(startPt.x, startPt.y);
+                        document.body.classList.add('is-connecting-edge');
+                        box.classList.add('is-edge-source');
+
+                        this.edgeConnectData = {
+                            mode: 'create',
                             pointerId: e.pointerId,
-                            startClientX: e.clientX,
-                            startClientY: e.clientY,
-                            startLeft: left,
-                            startTop: top,
-                            startWidth: width,
-                            startHeight: height,
-                            targetX,
-                            targetY,
-                            connectedPoints,
-                            isDragging: false
+                            fromNode: box.id,
+                            fromSide,
+                            startPt,
+                            previewEl,
+                            sourceBox: box,
+                            snapTarget: null
                         };
                         try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
                         return;
                     }
                 }
 
-                // 2-B. 박스 에지 리사이즈 핸들 클릭 (단일 선택된 박스)
+                // 2-B. Edge 끝점 핸들 클릭 (단일 선택된 Edge) -> 다른 노드/변으로 재연결
+                const linePoint = e.target.closest('.line-point');
+                if (linePoint && e.button === 0) {
+                    const edgeEl = linePoint.closest('.line');
+                    if (edgeEl && this.selectionManager.selectedElements.size === 1) {
+                        const edgeItem = this.store.elementsMap.get(edgeEl.id);
+                        if (edgeItem && edgeItem.type === 'edge') {
+                            e.stopPropagation();
+                            e.preventDefault();
+
+                            const movingEnd = linePoint.dataset.point; // 'start' | 'end'
+                            const fixedNode = movingEnd === 'start' ? edgeItem.toNode : edgeItem.fromNode;
+                            const fixedSide = movingEnd === 'start' ? edgeItem.toSide : edgeItem.fromSide;
+                            const fixedItem = this.store.elementsMap.get(fixedNode);
+                            const fixedPt = this.store.getNodeAnchorPoint(fixedItem, fixedSide);
+
+                            if (fixedItem && fixedPt) {
+                                if (this.historyManager) this.historyManager.recordActionStart();
+
+                                document.body.classList.add('is-connecting-edge');
+                                fixedItem.element.classList.add('is-edge-source');
+
+                                this.edgeConnectData = {
+                                    mode: 'reconnect',
+                                    pointerId: e.pointerId,
+                                    edgeItem,
+                                    movingEnd,
+                                    fixedNode,
+                                    fixedSide,
+                                    fixedPt,
+                                    sourceBox: fixedItem.element,
+                                    snapTarget: null
+                                };
+                                try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                // 2-C. 박스 에지 리사이즈 핸들 클릭 (단일 선택된 박스)
                 const edgeHandle = e.target.closest('.box-edge');
                 if (edgeHandle && e.button === 0) {
                     const box = edgeHandle.closest('.box');
@@ -5015,7 +5164,7 @@
                     }
                 }
 
-                // 3. 개체 (Box / Line) 클릭: 선택 및 다중 이동 드래그 준비
+                // 3. 개체 (Box / Edge) 클릭: 선택 및 Box 다중 이동 드래그 준비
                 const clickedObject = e.target.closest('.box, .line');
                 if (clickedObject && e.button === 0) {
                     const isAlreadySelected = this.selectionManager.selectedElements.has(clickedObject);
@@ -5029,27 +5178,25 @@
                         }
                     }
 
-                    // 이동 대상 개체 목록 및 음수 좌표 이동 제한 계산
+                    // 이동 대상 Box 목록 및 음수 좌표 이동 제한 계산 (Edge는 노드에 종속되므로 직접 드래그 이동 제외)
                     let minAllowedDeltaX = -Infinity;
                     let minAllowedDeltaY = -Infinity;
                     const items = [];
 
                     this.selectionManager.selectedElements.forEach(el => {
+                        if (!el.classList.contains('box')) return;
                         const left = parseFloat(el.dataset.left) || 0;
                         const top = parseFloat(el.dataset.top) || 0;
                         const width = parseFloat(el.dataset.width) || 0;
                         const height = parseFloat(el.dataset.height) || 0;
 
-                        const minX = Math.min(left, left + width);
-                        const minY = Math.min(top, top + height);
-
-                        if (-minX > minAllowedDeltaX) minAllowedDeltaX = -minX;
-                        if (-minY > minAllowedDeltaY) minAllowedDeltaY = -minY;
+                        if (-left > minAllowedDeltaX) minAllowedDeltaX = -left;
+                        if (-top > minAllowedDeltaY) minAllowedDeltaY = -top;
 
                         items.push({
                             el,
                             id: el.id,
-                            type: el.classList.contains('box') ? 'box' : 'line',
+                            type: 'box',
                             initialLeft: left,
                             initialTop: top,
                             width,
@@ -5057,72 +5204,17 @@
                         });
                     });
 
-                    // Box 이동 시 연결된 Line Endpoint 추적
-                    const movingBoxes = items.filter(it => it.type === 'box');
-                    const connectedLineEndpoints = [];
-                    if (movingBoxes.length > 0) {
-                        const movingLineIds = new Set(items.filter(it => it.type === 'line').map(it => it.id));
-
+                    // Box 이동 시 연결된 Edge 목록 추적
+                    const connectedEdges = [];
+                    if (items.length > 0) {
+                        const movingBoxIds = new Set(items.map(it => it.id));
                         this.store.elementsMap.forEach(item => {
-                            if (item.type === 'line' && !movingLineIds.has(item.id)) {
-                                const lLeft = item.left;
-                                const lTop = item.top;
-                                const lWidth = item.width;
-                                const lHeight = item.height;
-
-                                const startPtX = lLeft;
-                                const startPtY = lTop;
-                                const endPtX = lLeft + lWidth;
-                                const endPtY = lTop + lHeight;
-
-                                let bindStart = false;
-                                let bindEnd = false;
-
-                                for (const b of movingBoxes) {
-                                    const bLeft = b.initialLeft;
-                                    const bTop = b.initialTop;
-                                    const bRight = bLeft + b.width;
-                                    const bBottom = bTop + b.height;
-
-                                    if (startPtX >= bLeft && startPtX <= bRight && startPtY >= bTop && startPtY <= bBottom) {
-                                        bindStart = true;
-                                    }
-                                    if (endPtX >= bLeft && endPtX <= bRight && endPtY >= bTop && endPtY <= bBottom) {
-                                        bindEnd = true;
-                                    }
-                                }
-
-                                if (bindStart || bindEnd) {
-                                    connectedLineEndpoints.push({
-                                        element: item.element,
-                                        id: item.id,
-                                        initialLeft: lLeft,
-                                        initialTop: lTop,
-                                        initialWidth: lWidth,
-                                        initialHeight: lHeight,
-                                        bindStart,
-                                        bindEnd
-                                    });
-                                }
+                            if (item.type === 'edge' && (movingBoxIds.has(item.fromNode) || movingBoxIds.has(item.toNode))) {
+                                connectedEdges.push(item);
                             }
                         });
-
-                        // 연결된 끝점이 음수 그리드 좌표로 나가지 않도록 이동 한계 제한
-                        connectedLineEndpoints.forEach(conn => {
-                            if (conn.bindStart) {
-                                if (-conn.initialLeft > minAllowedDeltaX) minAllowedDeltaX = -conn.initialLeft;
-                                if (-conn.initialTop > minAllowedDeltaY) minAllowedDeltaY = -conn.initialTop;
-                            }
-                            if (conn.bindEnd) {
-                                const endX = conn.initialLeft + conn.initialWidth;
-                                const endY = conn.initialTop + conn.initialHeight;
-                                if (-endX > minAllowedDeltaX) minAllowedDeltaX = -endX;
-                                if (-endY > minAllowedDeltaY) minAllowedDeltaY = -endY;
-                            }
-                        });
+                        if (this.historyManager) this.historyManager.recordActionStart();
                     }
-
-                    if (this.historyManager) this.historyManager.recordActionStart();
 
                     this.moveData = {
                         pointerId: e.pointerId,
@@ -5131,7 +5223,7 @@
                         minDeltaX: minAllowedDeltaX,
                         minDeltaY: minAllowedDeltaY,
                         items,
-                        connectedLineEndpoints,
+                        connectedEdges,
                         isDragging: false,
                         clickedObject,
                         isAlreadySelected,
@@ -5229,23 +5321,35 @@
                         this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `W: ${widthCell}em, H: ${heightCell}em`, 0);
                         this.viewport.ensureGridSize(leftCell + widthCell, topCell + heightCell);
                         return;
-                    } else if (this.drawInfo.type === 'line') {
-                        const clampCurrX = Math.max(0, currCellX);
-                        const clampCurrY = Math.max(0, currCellY);
-
-                        const widthCell = clampCurrX - this.drawInfo.startCellX;
-                        const heightCell = clampCurrY - this.drawInfo.startCellY;
-
-                        this.drawInfo.element.dataset.left = this.drawInfo.startCellX;
-                        this.drawInfo.element.dataset.top = this.drawInfo.startCellY;
-                        this.drawInfo.element.dataset.width = widthCell;
-                        this.drawInfo.element.dataset.height = heightCell;
-
-                        this.store.updateLineVisual(this.drawInfo.element);
-                        this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `W: ${Math.abs(widthCell)}em, H: ${Math.abs(heightCell)}em`, 0);
-                        this.viewport.ensureGridSize(Math.max(this.drawInfo.startCellX, clampCurrX), Math.max(this.drawInfo.startCellY, clampCurrY));
-                        return;
                     }
+                }
+
+                // 0-B. 노드 4면 중앙 Edge 연결/재연결 드래그 중
+                if (this.edgeConnectData && this.edgeConnectData.pointerId === e.pointerId) {
+                    const gridPos = this.viewport.screenToGridFloat(e.clientX, e.clientY);
+                    const excludeId = this.edgeConnectData.mode === 'create'
+                        ? this.edgeConnectData.fromNode
+                        : this.edgeConnectData.fixedNode;
+
+                    const snap = this.findEdgeSnapTarget(gridPos.x, gridPos.y, excludeId);
+                    this.edgeConnectData.snapTarget = snap;
+                    this.updateSnapHighlight(snap);
+
+                    const endX = snap ? snap.x : gridPos.x;
+                    const endY = snap ? snap.y : gridPos.y;
+
+                    if (this.edgeConnectData.mode === 'create') {
+                        const { previewEl, startPt } = this.edgeConnectData;
+                        this.store.applyLineGeometry(previewEl, startPt.x, startPt.y, endX, endY);
+                    } else if (this.edgeConnectData.mode === 'reconnect') {
+                        const { edgeItem, movingEnd, fixedPt } = this.edgeConnectData;
+                        if (movingEnd === 'start') {
+                            this.store.applyLineGeometry(edgeItem.element, endX, endY, fixedPt.x, fixedPt.y);
+                        } else {
+                            this.store.applyLineGeometry(edgeItem.element, fixedPt.x, fixedPt.y, endX, endY);
+                        }
+                    }
+                    return;
                 }
 
                 // A. 휠 클릭 패닝 중
@@ -5256,184 +5360,72 @@
                     return;
                 }
 
-                // B. 리사이즈 (에지 또는 선 끝점) 드래그 중
+                // B. 박스 에지 리사이즈 드래그 중
                 if (this.resizeData && this.resizeData.pointerId === e.pointerId) {
-                    if (this.resizeData.type === 'line-point') {
-                        if (!this.resizeData.isDragging) {
-                            if (Math.hypot(e.clientX - this.resizeData.startClientX, e.clientY - this.resizeData.startClientY) > 2) {
-                                this.resizeData.isDragging = true;
-                            }
-                        }
-
-                        if (this.resizeData.isDragging) {
-                            const dxPx = e.clientX - this.resizeData.startClientX;
-                            const dyPx = e.clientY - this.resizeData.startClientY;
-
-                            const deltaX = Math.round(dxPx / (this.viewport.scale * this.viewport.cellSize));
-                            const deltaY = Math.round(dyPx / (this.viewport.scale * this.viewport.cellSize));
-
-                            const line = this.resizeData.element;
-                            const startL = this.resizeData.startLeft;
-                            const startT = this.resizeData.startTop;
-                            const startW = this.resizeData.startWidth;
-                            const startH = this.resizeData.startHeight;
-
-                            const targetX = this.resizeData.targetX;
-                            const targetY = this.resizeData.targetY;
-                            const newTargetX = Math.max(0, targetX + deltaX);
-                            const newTargetY = Math.max(0, targetY + deltaY);
-
-                            // 1. 주(Primary) Line 업데이트
-                            let newL = startL;
-                            let newT = startT;
-                            let newW = startW;
-                            let newH = startH;
-
-                            if (this.resizeData.pointType === 'start') {
-                                const fixedP2_x = startL + startW;
-                                const fixedP2_y = startT + startH;
-                                newL = newTargetX;
-                                newT = newTargetY;
-                                newW = fixedP2_x - newTargetX;
-                                newH = fixedP2_y - newTargetY;
+                    if (!this.resizeData.isDragging) {
+                        if (Math.hypot(e.clientX - this.resizeData.startClientX, e.clientY - this.resizeData.startClientY) > 2) {
+                            this.resizeData.isDragging = true;
+                            if (this.resizeData.edge === 'top' || this.resizeData.edge === 'bottom') {
+                                document.body.classList.add('is-resizing-ns');
                             } else {
-                                newL = startL;
-                                newT = startT;
-                                newW = newTargetX - startL;
-                                newH = newTargetY - startT;
-                            }
-
-                            line.dataset.left = newL;
-                            line.dataset.top = newT;
-                            line.dataset.width = newW;
-                            line.dataset.height = newH;
-
-                            const data = this.store.elementsMap.get(line.id);
-                            if (data) {
-                                data.left = newL;
-                                data.top = newT;
-                                data.width = newW;
-                                data.height = newH;
-                            }
-
-                            this.store.updateLineVisual(line);
-
-                            let maxExpandX = Math.max(newL, newL + newW);
-                            let maxExpandY = Math.max(newT, newT + newH);
-
-                            // 2. 끝점을 공유하는 다른 Line들도 함께 업데이트 (Vertex Sharing)
-                            if (this.resizeData.connectedPoints && this.resizeData.connectedPoints.length > 0) {
-                                this.resizeData.connectedPoints.forEach(conn => {
-                                    let cL = conn.startLeft;
-                                    let cT = conn.startTop;
-                                    let cW = conn.startWidth;
-                                    let cH = conn.startHeight;
-
-                                    if (conn.pointType === 'start') {
-                                        const fixedP2_x = conn.startLeft + conn.startWidth;
-                                        const fixedP2_y = conn.startTop + conn.startHeight;
-                                        cL = newTargetX;
-                                        cT = newTargetY;
-                                        cW = fixedP2_x - newTargetX;
-                                        cH = fixedP2_y - newTargetY;
-                                    } else {
-                                        cL = conn.startLeft;
-                                        cT = conn.startTop;
-                                        cW = newTargetX - conn.startLeft;
-                                        cH = newTargetY - conn.startTop;
-                                    }
-
-                                    conn.element.dataset.left = cL;
-                                    conn.element.dataset.top = cT;
-                                    conn.element.dataset.width = cW;
-                                    conn.element.dataset.height = cH;
-
-                                    const cData = this.store.elementsMap.get(conn.id);
-                                    if (cData) {
-                                        cData.left = cL;
-                                        cData.top = cT;
-                                        cData.width = cW;
-                                        cData.height = cH;
-                                    }
-
-                                    this.store.updateLineVisual(conn.element);
-
-                                    const connMaxX = Math.max(cL, cL + cW);
-                                    const connMaxY = Math.max(cT, cT + cH);
-                                    if (connMaxX > maxExpandX) maxExpandX = connMaxX;
-                                    if (connMaxY > maxExpandY) maxExpandY = connMaxY;
-                                });
-                            }
-
-                            this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `W: ${Math.abs(newW)}em, H: ${Math.abs(newH)}em`, 0);
-                            this.viewport.ensureGridSize(maxExpandX, maxExpandY);
-                            return;
-                        }
-                    } else {
-                        // box-edge 리사이즈
-                        if (!this.resizeData.isDragging) {
-                            if (Math.hypot(e.clientX - this.resizeData.startClientX, e.clientY - this.resizeData.startClientY) > 2) {
-                                this.resizeData.isDragging = true;
-                                if (this.resizeData.edge === 'top' || this.resizeData.edge === 'bottom') {
-                                    document.body.classList.add('is-resizing-ns');
-                                } else {
-                                    document.body.classList.add('is-resizing-ew');
-                                }
+                                document.body.classList.add('is-resizing-ew');
                             }
                         }
+                    }
 
-                        if (this.resizeData.isDragging) {
-                            const dxPx = e.clientX - this.resizeData.startClientX;
-                            const dyPx = e.clientY - this.resizeData.startClientY;
+                    if (this.resizeData.isDragging) {
+                        const dxPx = e.clientX - this.resizeData.startClientX;
+                        const dyPx = e.clientY - this.resizeData.startClientY;
 
-                            const deltaX = Math.round(dxPx / (this.viewport.scale * this.viewport.cellSize));
-                            const deltaY = Math.round(dyPx / (this.viewport.scale * this.viewport.cellSize));
+                        const deltaX = Math.round(dxPx / (this.viewport.scale * this.viewport.cellSize));
+                        const deltaY = Math.round(dyPx / (this.viewport.scale * this.viewport.cellSize));
 
-                            const { box, edge, startLeft, startTop, startWidth, startHeight } = this.resizeData;
-                            let newL = startLeft;
-                            let newT = startTop;
-                            let newW = startWidth;
-                            let newH = startHeight;
+                        const { box, edge, startLeft, startTop, startWidth, startHeight } = this.resizeData;
+                        let newL = startLeft;
+                        let newT = startTop;
+                        let newW = startWidth;
+                        let newH = startHeight;
 
-                            if (edge === 'right') {
-                                newW = Math.max(1, startWidth + deltaX);
-                            } else if (edge === 'bottom') {
-                                newH = Math.max(1, startHeight + deltaY);
-                            } else if (edge === 'left') {
-                                newL = Math.max(0, Math.min(startLeft + startWidth - 1, startLeft + deltaX));
-                                newW = startLeft + startWidth - newL;
-                            } else if (edge === 'top') {
-                                newT = Math.max(0, Math.min(startTop + startHeight - 1, startTop + deltaY));
-                                newH = startTop + startHeight - newT;
-                            }
-
-                            box.dataset.left = newL;
-                            box.dataset.top = newT;
-                            box.dataset.width = newW;
-                            box.dataset.height = newH;
-
-                            box.style.left = `${newL}em`;
-                            box.style.top = `${newT}em`;
-                            box.style.width = `${newW}em`;
-                            box.style.height = `${newH}em`;
-
-                            const item = this.store.elementsMap.get(box.id);
-                            if (item) {
-                                item.left = newL;
-                                item.top = newT;
-                                item.width = newW;
-                                item.height = newH;
-                            }
-
-                            this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `W: ${newW}em, H: ${newH}em`, 0);
-                            this.viewport.ensureGridSize(newL + newW, newT + newH);
-                            return;
+                        if (edge === 'right') {
+                            newW = Math.max(1, startWidth + deltaX);
+                        } else if (edge === 'bottom') {
+                            newH = Math.max(1, startHeight + deltaY);
+                        } else if (edge === 'left') {
+                            newL = Math.max(0, Math.min(startLeft + startWidth - 1, startLeft + deltaX));
+                            newW = startLeft + startWidth - newL;
+                        } else if (edge === 'top') {
+                            newT = Math.max(0, Math.min(startTop + startHeight - 1, startTop + deltaY));
+                            newH = startTop + startHeight - newT;
                         }
+
+                        box.dataset.left = newL;
+                        box.dataset.top = newT;
+                        box.dataset.width = newW;
+                        box.dataset.height = newH;
+
+                        box.style.left = `${newL}em`;
+                        box.style.top = `${newT}em`;
+                        box.style.width = `${newW}em`;
+                        box.style.height = `${newH}em`;
+
+                        const item = this.store.elementsMap.get(box.id);
+                        if (item) {
+                            item.left = newL;
+                            item.top = newT;
+                            item.width = newW;
+                            item.height = newH;
+                        }
+
+                        this.store.updateEdgesForNode(box.id);
+                        this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `W: ${newW}em, H: ${newH}em`, 0);
+                        this.viewport.ensureGridSize(newL + newW, newT + newH);
+                        return;
                     }
                 }
 
-                // C. 선택된 개체 다중 이동 드래그 중
+                // C. 선택된 Box 다중 이동 드래그 중
                 if (this.moveData && this.moveData.pointerId === e.pointerId) {
+                    if (this.moveData.items.length === 0) return;
                     if (!this.moveData.isDragging) {
                         if (Math.hypot(e.clientX - this.moveData.startClientX, e.clientY - this.moveData.startClientY) > 3) {
                             this.moveData.isDragging = true;
@@ -5470,69 +5462,20 @@
                             if (item) {
                                 item.left = newLeft;
                                 item.top = newTop;
-                                if (item.type === 'line') {
-                                    this.store.updateLineVisual(it.el);
-                                }
                             }
 
-                            if (item && item.type === 'line') {
-                                const w = it.width || 0;
-                                const h = it.height || 0;
-                                const itemMinX = Math.min(newLeft, newLeft + w);
-                                const itemMinY = Math.min(newTop, newTop + h);
-                                if (itemMinX < minOverallX) minOverallX = itemMinX;
-                                if (itemMinY < minOverallY) minOverallY = itemMinY;
-                                const right = Math.max(newLeft, newLeft + w);
-                                const bottom = Math.max(newTop, newTop + h);
-                                if (right > maxOverallRight) maxOverallRight = right;
-                                if (bottom > maxOverallBottom) maxOverallBottom = bottom;
-                            } else {
-                                if (newLeft < minOverallX) minOverallX = newLeft;
-                                if (newTop < minOverallY) minOverallY = newTop;
-                                const right = newLeft + it.width;
-                                const bottom = newTop + it.height;
-                                if (right > maxOverallRight) maxOverallRight = right;
-                                if (bottom > maxOverallBottom) maxOverallBottom = bottom;
-                            }
+                            if (newLeft < minOverallX) minOverallX = newLeft;
+                            if (newTop < minOverallY) minOverallY = newTop;
+                            const right = newLeft + it.width;
+                            const bottom = newTop + it.height;
+                            if (right > maxOverallRight) maxOverallRight = right;
+                            if (bottom > maxOverallBottom) maxOverallBottom = bottom;
                         });
 
-                        // Box 이동에 따라 연결된 Line의 끝점 함께 이동 및 갱신
-                        if (this.moveData.connectedLineEndpoints && this.moveData.connectedLineEndpoints.length > 0) {
-                            this.moveData.connectedLineEndpoints.forEach(conn => {
-                                const initStartX = conn.initialLeft;
-                                const initStartY = conn.initialTop;
-                                const initEndX = conn.initialLeft + conn.initialWidth;
-                                const initEndY = conn.initialTop + conn.initialHeight;
-
-                                const curStartX = conn.bindStart ? (initStartX + deltaX) : initStartX;
-                                const curStartY = conn.bindStart ? (initStartY + deltaY) : initStartY;
-                                const curEndX = conn.bindEnd ? (initEndX + deltaX) : initEndX;
-                                const curEndY = conn.bindEnd ? (initEndY + deltaY) : initEndY;
-
-                                const newL = curStartX;
-                                const newT = curStartY;
-                                const newW = curEndX - curStartX;
-                                const newH = curEndY - curStartY;
-
-                                conn.element.dataset.left = newL;
-                                conn.element.dataset.top = newT;
-                                conn.element.dataset.width = newW;
-                                conn.element.dataset.height = newH;
-
-                                const data = this.store.elementsMap.get(conn.id);
-                                if (data) {
-                                    data.left = newL;
-                                    data.top = newT;
-                                    data.width = newW;
-                                    data.height = newH;
-                                }
-
-                                this.store.updateLineVisual(conn.element);
-
-                                const right = Math.max(newL, newL + newW);
-                                const bottom = Math.max(newT, newT + newH);
-                                if (right > maxOverallRight) maxOverallRight = right;
-                                if (bottom > maxOverallBottom) maxOverallBottom = bottom;
+                        // Box 이동에 따라 연결된 Edge 위치 갱신
+                        if (this.moveData.connectedEdges && this.moveData.connectedEdges.length > 0) {
+                            this.moveData.connectedEdges.forEach(edgeItem => {
+                                this.store.updateEdgeVisual(edgeItem);
                             });
                         }
 
@@ -5598,25 +5541,65 @@
                             this.selectionManager.select(createdElement);
                             if (this.historyManager) this.historyManager.commitAction();
                             this.textEditor.startEditing(createdElement);
-                        } else if (drawType === 'line') {
-                            const w = parseInt(createdElement.dataset.width) || 0;
-                            const h = parseInt(createdElement.dataset.height) || 0;
-                            if (w === 0 && h === 0) {
-                                createdElement.remove();
-                                if (this.historyManager) this.historyManager.discardActionStart();
-                            } else {
-                                const left = parseInt(createdElement.dataset.left) || 0;
-                                const top = parseInt(createdElement.dataset.top) || 0;
-                                this.store.registerLineElement(createdElement, left, top, w, h);
-                                this.selectionManager.select(createdElement);
-                                if (this.historyManager) this.historyManager.commitAction();
-                            }
                         }
                     } else {
                         if (this.historyManager) this.historyManager.discardActionStart();
                     }
 
                     this.addModeManager.setMode(null);
+                    return;
+                }
+
+                // 0-B. 노드 4면 중앙 Edge 연결/재연결 완료 처리
+                if (this.edgeConnectData && this.edgeConnectData.pointerId === e.pointerId) {
+                    const data = this.edgeConnectData;
+                    this.edgeConnectData = null;
+                    try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
+                    this.clearSnapHighlight();
+                    document.body.classList.remove('is-connecting-edge');
+                    if (data.sourceBox) data.sourceBox.classList.remove('is-edge-source');
+
+                    if (data.mode === 'create') {
+                        if (data.previewEl) data.previewEl.remove();
+                        if (e.type !== 'pointercancel' && data.snapTarget &&
+                            !this.store.hasDuplicateEdge(data.fromNode, data.fromSide, data.snapTarget.nodeId, data.snapTarget.side)) {
+                            const createdEdge = this.store.createEdgeElement(
+                                null,
+                                data.fromNode,
+                                data.fromSide,
+                                data.snapTarget.nodeId,
+                                data.snapTarget.side
+                            );
+                            this.selectionManager.select(createdEdge);
+                            if (this.historyManager) this.historyManager.commitAction();
+                        } else {
+                            if (this.historyManager) this.historyManager.discardActionStart();
+                        }
+                    } else if (data.mode === 'reconnect') {
+                        const { edgeItem, movingEnd, fixedNode, fixedSide, snapTarget } = data;
+                        let committed = false;
+                        if (e.type !== 'pointercancel' && snapTarget) {
+                            const newFromNode = movingEnd === 'start' ? snapTarget.nodeId : fixedNode;
+                            const newFromSide = movingEnd === 'start' ? snapTarget.side : fixedSide;
+                            const newToNode = movingEnd === 'start' ? fixedNode : snapTarget.nodeId;
+                            const newToSide = movingEnd === 'start' ? fixedSide : snapTarget.side;
+
+                            if (newFromNode !== newToNode &&
+                                !this.store.hasDuplicateEdge(newFromNode, newFromSide, newToNode, newToSide, edgeItem.id)) {
+                                edgeItem.fromNode = newFromNode;
+                                edgeItem.fromSide = newFromSide;
+                                edgeItem.toNode = newToNode;
+                                edgeItem.toSide = newToSide;
+                                this.store.updateEdgeVisual(edgeItem);
+                                if (this.historyManager) this.historyManager.commitAction();
+                                committed = true;
+                            }
+                        }
+                        if (!committed) {
+                            this.store.updateEdgeVisual(edgeItem);
+                            if (this.historyManager) this.historyManager.discardActionStart();
+                        }
+                    }
                     return;
                 }
 
@@ -5682,8 +5665,8 @@
                                 if (isBoxItemIntersecting(item, mLeft, mTop, mRight, mBottom)) {
                                     newSelection.add(item.element);
                                 }
-                            } else if (item.type === 'line') {
-                                if (isLineItemIntersecting(item, mLeft, mTop, mRight, mBottom)) {
+                            } else if (item.type === 'edge') {
+                                if (isEdgeItemIntersecting(item, this.store, mLeft, mTop, mRight, mBottom)) {
                                     newSelection.add(item.element);
                                 }
                             }
@@ -5905,40 +5888,41 @@
 
         getSerializedData() {
             const data = {
-                objects: [],
-                lines: []
+                nodes: [],
+                edges: []
             };
 
             const boxes = [];
-            const lines = [];
+            const edges = [];
 
             this.store.elementsMap.forEach(item => {
                 if (item.type === 'box') boxes.push(item);
-                else if (item.type === 'line') lines.push(item);
+                else if (item.type === 'edge') edges.push(item);
             });
 
             // 위쪽 -> 왼쪽 순서로 정렬하여 일관성 유지
             boxes.sort((a, b) => (a.top - b.top) || (a.left - b.left));
-            lines.sort((a, b) => (a.top - b.top) || (a.left - b.left));
+            edges.sort((a, b) => a.id.localeCompare(b.id));
 
             boxes.forEach(box => {
-                data.objects.push({
+                data.nodes.push({
                     id: box.id,
-                    left: box.left,
-                    top: box.top,
+                    type: 'text',
+                    x: box.left,
+                    y: box.top,
                     width: box.width,
                     height: box.height,
-                    contents: box.text || ''
+                    text: box.text || ''
                 });
             });
 
-            lines.forEach(line => {
-                data.lines.push({
-                    id: line.id,
-                    left: line.left,
-                    top: line.top,
-                    width: line.width,
-                    height: line.height
+            edges.forEach(edge => {
+                data.edges.push({
+                    id: edge.id,
+                    fromNode: edge.fromNode,
+                    fromSide: edge.fromSide,
+                    toNode: edge.toNode,
+                    toSide: edge.toSide
                 });
             });
 
@@ -5952,31 +5936,31 @@
             const existingIds = Array.from(this.store.elementsMap.keys());
             existingIds.forEach(id => this.store.removeElement(id));
 
-            const objects = data.objects || [];
-            objects.forEach(obj => {
-                const isLine = (obj.id && obj.id.startsWith('l')) || obj.contents === undefined;
-                const left = parseInt(obj.left) || 0;
-                const top = parseInt(obj.top) || 0;
+            // 새 포맷(nodes) 우선, 구 포맷(objects) 폴백 지원
+            const rawNodes = Array.isArray(data.nodes)
+                ? data.nodes
+                : (Array.isArray(data.objects) ? data.objects : []);
 
-                if (isLine) {
-                    const width = parseInt(obj.width) || 0;
-                    const height = parseInt(obj.height) || 0;
-                    this.store.createLineElement(obj.id, left, top, width, height);
-                } else {
-                    const width = parseInt(obj.width) || CONFIG.DEFAULT_BOX_WIDTH_EM;
-                    const height = parseInt(obj.height) || CONFIG.DEFAULT_BOX_HEIGHT_EM;
-                    const contents = (obj.contents || '').replace(/&nbsp;/g, ' ').replace(/\u00a0/g, ' ');
-                    this.store.createBoxElement(obj.id, left, top, width, height, contents, true);
-                }
+            rawNodes.forEach(node => {
+                if (node.text === undefined && node.contents === undefined) return;
+                const x = parseInt(node.x ?? node.left) || 0;
+                const y = parseInt(node.y ?? node.top) || 0;
+                const width = parseInt(node.width) || CONFIG.DEFAULT_BOX_WIDTH_EM;
+                const height = parseInt(node.height) || CONFIG.DEFAULT_BOX_HEIGHT_EM;
+                const text = (node.text ?? node.contents ?? '').replace(/&nbsp;/g, ' ').replace(/\u00a0/g, ' ');
+                this.store.createBoxElement(node.id, x, y, width, height, text, true);
             });
 
-            const lines = data.lines || [];
-            lines.forEach(line => {
-                const left = parseInt(line.left) || 0;
-                const top = parseInt(line.top) || 0;
-                const width = parseInt(line.width) || 0;
-                const height = parseInt(line.height) || 0;
-                this.store.createLineElement(line.id, left, top, width, height);
+            const validSides = new Set(['top', 'right', 'bottom', 'left']);
+            const rawEdges = Array.isArray(data.edges) ? data.edges : [];
+            rawEdges.forEach(edge => {
+                const fromItem = this.store.elementsMap.get(edge.fromNode);
+                const toItem = this.store.elementsMap.get(edge.toNode);
+                if (fromItem && fromItem.type === 'box' &&
+                    toItem && toItem.type === 'box' &&
+                    validSides.has(edge.fromSide) && validSides.has(edge.toSide)) {
+                    this.store.createEdgeElement(edge.id, edge.fromNode, edge.fromSide, edge.toNode, edge.toSide);
+                }
             });
 
             // 현재 화면 중심 영역에 있는 박스들 우선 렌더링
@@ -5996,7 +5980,7 @@
             } catch (err) {
                 console.log('[DataManager] data.json fetch 불가 (로컬 오프라인 등):', err.message);
             }
-            return { objects: [], lines: [] };
+            return { nodes: [], edges: [] };
         }
 
         async loadInitialData() {
@@ -6042,7 +6026,7 @@
             }
 
             // GitHub 미연동 또는 실패 시 기본 data.json 로드
-            const defaultData = (await this.fetchDefaultData()) || { objects: [], lines: [] };
+            const defaultData = (await this.fetchDefaultData()) || { nodes: [], edges: [] };
             this.renderData(defaultData);
             this.updateCloudStatus('offline', '로컬 모드 (GitHub 미연동)');
         }

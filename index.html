@@ -172,6 +172,13 @@
             transform-origin: 50% 0;
             --line-thickness: 0.75em;
             --line-color: var(--color-d);
+            z-index: 0;
+        }
+
+        .line.is-preview {
+            pointer-events: none;
+            opacity: 0.75;
+            z-index: 20;
         }
 
         .line-body {
@@ -204,7 +211,7 @@
 
         .line.selected {
             z-index: 5;
-            cursor: move;
+            cursor: pointer;
         }
 
         .line.selected .line-body {
@@ -254,23 +261,85 @@
             cursor: ew-resize;
         }
 
-        /* line 끝점 조절 핸들 (투명하여 보이지 않으나 nwse-resize 커서로 단일 선택 시 조절 가능) */
+        /* box 4면 중앙 edge 연결 핸들 (Obsidian Canvas 스타일) */
+        .box-anchor {
+            position: absolute;
+            width: 0.75em;
+            height: 0.75em;
+            border-radius: 50%;
+            background-color: var(--color-a);
+            border: 2px solid var(--color-e);
+            box-sizing: border-box;
+            z-index: 15;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            pointer-events: none;
+            cursor: crosshair;
+            transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
+        }
+
+        .box:hover > .box-anchor,
+        .box.selected > .box-anchor,
+        body.is-connecting-edge .box:not(.is-edge-source) > .box-anchor {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .box-anchor:hover {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1.25);
+            background-color: var(--color-e);
+        }
+
+        .box-anchor.is-snap-target {
+            opacity: 1 !important;
+            transform: translate(-50%, -50%) scale(1.4);
+            background-color: var(--color-z);
+            border-color: var(--color-z);
+        }
+
+        .box.is-editing > .box-anchor,
+        body.is-moving-objects .box-anchor,
+        body.is-resizing-ns .box-anchor,
+        body.is-resizing-ew .box-anchor,
+        body.add-mode-active .box-anchor {
+            display: none !important;
+        }
+
+        .box-anchor-top { top: 0; left: 50%; }
+        .box-anchor-right { top: 50%; left: 100%; }
+        .box-anchor-bottom { top: 100%; left: 50%; }
+        .box-anchor-left { top: 50%; left: 0; }
+
+        body.is-connecting-edge,
+        body.is-connecting-edge * {
+            cursor: crosshair !important;
+        }
+
+        /* line 끝점 재연결 핸들 (단일 선택 시 표시) */
         .line-point {
             position: absolute;
-            width: 0.9em;
-            height: 0.9em;
+            width: 0.75em;
+            height: 0.75em;
             border-radius: 50%;
-            background-color: transparent;
-            border: none;
+            background-color: var(--color-a);
+            border: 2px solid var(--color-e);
             box-sizing: border-box;
             z-index: 10;
             transform: translate(-50%, -50%);
             display: none;
-            cursor: nwse-resize;
+            cursor: crosshair;
+            transition: transform 0.12s ease, background-color 0.12s ease;
         }
 
         body.single-selected .line.selected .line-point {
             display: block;
+        }
+
+        .line-point:hover {
+            transform: translate(-50%, -50%) scale(1.25);
+            background-color: var(--color-e);
         }
 
         .line-point-start {
@@ -1090,15 +1159,6 @@
                         <rect x="2" y="5" width="20" height="14" rx="2" />
                     </svg>
                     박스 생성
-                </span>
-            </div>
-            <div class="menu-item" data-action="create-line">
-                <span class="menu-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"
-                        stroke-linecap="round">
-                        <line x1="3" y1="12" x2="21" y2="12" />
-                    </svg>
-                    선 생성
                 </span>
             </div>
             <div class="menu-divider"></div>
