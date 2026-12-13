@@ -172,6 +172,13 @@
       "toSide": "left-top"
     },
     {
+      "id": "e4j4inx",
+      "fromNode": "bknmasi",
+      "fromSide": "left-top",
+      "toNode": "bg6km1n",
+      "toSide": "left-top"
+    },
+    {
       "id": "e73d55f",
       "fromNode": "blwhl9e",
       "fromSide": "bottom-left",
