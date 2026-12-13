@@ -172,10 +172,31 @@
       "toSide": "left-top"
     },
     {
+      "id": "egpmu6c",
+      "fromNode": "blwhl9e",
+      "fromSide": "bottom-left",
+      "toNode": "bajd7ka",
+      "toSide": "left-top"
+    },
+    {
+      "id": "enxnh7y",
+      "fromNode": "bhbvdo7",
+      "fromSide": "left-top",
+      "toNode": "b87xsbc",
+      "toSide": "left-top"
+    },
+    {
       "id": "ey3vyl3",
       "fromNode": "blwhl9e",
       "fromSide": "left-top",
       "toNode": "bhbvdo7",
+      "toSide": "left-top"
+    },
+    {
+      "id": "ey8ppro",
+      "fromNode": "b87xsbc",
+      "fromSide": "bottom-left",
+      "toNode": "bix69q1",
       "toSide": "left-top"
     }
   ]
