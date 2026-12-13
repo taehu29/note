@@ -61,7 +61,7 @@
       "y": 131,
       "width": 36,
       "height": 11,
-      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><p><br></p><p>Identity morphism만 존재하는 category를 discrete category라 한다.</p>"
+      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><p><br></p><p>Identity morphism만 존재하는 category를 <b>discrete category</b>라 한다.</p>"
     },
     {
       "id": "bhbvdo7",
