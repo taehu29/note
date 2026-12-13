@@ -91,6 +91,15 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D},\\mathcal{E}$와 functor $F \\colon \\mathcal{C} \\to \\mathcal{E},\\; G \\colon \\mathcal{D} \\to \\mathcal{E}$에 대하여</p><p style=\"padding-left: 1em;\">$\\mathrm{Ob}(F \\!\\downarrow\\!G)$ : $(A,B,f)\\quad$where $A \\in \\mathrm{Ob}(\\mathcal{C}),\\; B \\in \\mathrm{Ob}(\\mathcal{D}),\\; f \\colon F(A) \\to G(B)$</p><p style=\"padding-left: 1em; margin-bottom: 0.5em;\">$\\mathrm{Mor}(F \\!\\downarrow\\!G)$ : $(h,k)\\quad$where $h \\colon A \\to A',\\; k \\colon B \\to B'$, satisfying</p><p style=\"padding-left: 1em; text-align: center; margin-bottom: 0.5em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$G(B)$};\n\\node at (-3,-2) {$F(A')$};\n\\node at (3,-2) {$G(B')$};\n\\draw[-&gt;,shorten=1.8] (-3,2) -- node[above] {$\\scriptstyle f$} (3,2);\n\\draw[-&gt;,shorten=1.8] (-3,-2) -- node[below] {$\\scriptstyle f$} (3,-2);\n\\draw[-&gt;,shorten=1] (-3,2) -- node[xshift=-1] {$\\scriptstyle F(h)$} (-3,-2);\n\\draw[-&gt;,shorten=1] (3,2) -- node[xshift=1] {$\\scriptstyle G(k)$} (3,-2);\n\\node at (0,0) {$\\circlearrowright$}\n\\end{tikzpicture}</p><p>으로 정의된 category $(F \\!\\downarrow\\!G)$를 <b>comma category</b>라 한다.</p>"
     },
     {
+      "id": "bd2n2ni",
+      "type": "text",
+      "x": 85,
+      "y": 173,
+      "width": 36,
+      "height": 7,
+      "text": "<p>Faithful functor $U \\colon \\mathcal{C} \\to \\mathbf{Set}$를 <b>forgetful functor</b>라 한다. Forgetful functor가 존재하면 $\\mathcal{C}$를 <b>concrete category</b>라 한다.</p>"
+    },
+    {
       "id": "b87xsbc",
       "type": "text",
       "x": 4,
@@ -116,15 +125,6 @@
       "width": 36,
       "height": 14,
       "text": "<p style=\"margin-bottom: 0.5em;\">Functor $F \\colon \\mathcal{C} \\to \\mathcal{D},\\;G \\colon \\mathcal{D} \\to \\mathcal{C}$에 대하여 natural isomorphisms</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\eta \\colon \\mathrm{id}_{\\mathcal{C}} \\overset{\\cong}{\\Rightarrow} GF,\\quad \\varepsilon \\colon F\\:\\!G \\overset{\\cong}{\\Rightarrow} \\mathrm{id}_{\\mathcal{D}}$</p><p style=\"margin-bottom: 1em;\">이 존재하면 $F$를 <b>equivalence</b> of categories라 한다. 두 category $\\mathcal{C},\\mathcal{D}$ 사이에 equivalence가 존재하면, $\\mathcal{C},\\mathcal{D}$를 equivalent하다고 하며 $\\mathcal{C} \\simeq \\mathcal{D}$로 표시한다. Isomorphism (in $\\mathbf{CAT}$)은 당연히 equivalence이다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$F$는 equivalence $\\iff \\begin{aligned}[t] &amp; F \\text{ is fully faithful} \\\\ &amp; \\forall B \\in \\mathrm{Ob}(\\mathcal{D}),\\;\\ \\exists A \\in \\mathrm{Ob}(\\mathcal{C}),\\; B \\cong F(A) \\end{aligned}$</p></div></div>"
-    },
-    {
-      "id": "bd2n2ni",
-      "type": "text",
-      "x": 93,
-      "y": 210,
-      "width": 36,
-      "height": 7,
-      "text": "<p>Faithful functor $U \\colon \\mathcal{C} \\to \\mathbf{Set}$를 <b>forgetful functor</b>라 한다. Forgetful functor가 존재하면 $\\mathcal{C}$를 <b>concrete category</b>라 한다.</p>"
     },
     {
       "id": "b6r6v00",
