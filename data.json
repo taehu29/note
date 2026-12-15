@@ -43,7 +43,7 @@
       "y": 100,
       "width": 36,
       "height": 7,
-      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Identity morphism만 존재하는 category(당연히 groupoid)를 <b>discrete category</b>라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Group(더 일반적으로 monoid) $G$에 대하여 </p><p><br></p><p><br></p><p><br></p><p><br></p></div></div>"
+      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Identity morphism만 존재하는 category(당연히 groupoid)를 <b>discrete category</b>라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Group(더 일반적으로 monoid) $G$에 대하여 </p></div></div>"
     },
     {
       "id": "btmavdy",
