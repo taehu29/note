@@ -42,14 +42,14 @@
       "x": 82,
       "y": 100,
       "width": 36,
-      "height": 7,
-      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Identity morphism만 존재하는 category(당연히 groupoid)를 <b>discrete category</b>라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Group(더 일반적으로 monoid) $G$에 대하여 </p></div></div>"
+      "height": 11,
+      "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Identity morphism만 존재하는 category(당연히 groupoid)를 <b>discrete category</b>라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Group(더 일반적으로 monoid) $G$에 대하여 $\\mathrm{B}G$를</p><p>$\\mathrm{Ob}(\\mathrm{B}G)=\\ast,\\quad \\operatorname{Hom}(\\ast,\\ast)=G$</p><p>과 같이 정의한다.</p></div></div>"
     },
     {
       "id": "btmavdy",
       "type": "text",
       "x": 82,
-      "y": 110,
+      "y": 115,
       "width": 36,
       "height": 10,
       "text": "<p style=\"margin-bottom: 0.5em;\">Group(또는 monoid) $G$에 대하여 one-object groupoid $\\mathrm{B}G$를</p><p style=\"text-align: center; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathrm{B}G)=\\ast,\\quad \\operatorname{Hom}(\\ast,\\ast)=G$</p><p>과 같이 정의한다. Functor $\\mathrm{B}G \\to \\mathcal{C},\\;\\mathrm{B}G^{\\mathrm{op}}\\to\\mathcal{C}$를 (각각 left, right)group action이라 한다.</p>"
