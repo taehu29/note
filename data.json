@@ -79,7 +79,7 @@
       "y": 144,
       "width": 36,
       "height": 13,
-      "text": "<p>$f \\colon A \\to B$와 object $C$에 대하여</p>"
+      "text": "<p>$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(post-composition)</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$</p></div></div><p>으로 정의한다. 이 때</p>"
     },
     {
       "id": "bhbvdo7",
