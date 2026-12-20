@@ -30,7 +30,7 @@
     {
       "id": "bmt48ab",
       "type": "text",
-      "x": 44,
+      "x": 70,
       "y": 99,
       "width": 36,
       "height": 33,
@@ -39,7 +39,7 @@
     {
       "id": "bxw5ljf",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 100,
       "width": 36,
       "height": 11,
@@ -48,7 +48,7 @@
     {
       "id": "btmavdy",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 115,
       "width": 36,
       "height": 10,
@@ -57,7 +57,7 @@
     {
       "id": "b717peh",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 132,
       "width": 36,
       "height": 11,
@@ -66,7 +66,7 @@
     {
       "id": "bfwk30y",
       "type": "text",
-      "x": 44,
+      "x": 70,
       "y": 135,
       "width": 36,
       "height": 4,
@@ -84,7 +84,7 @@
     {
       "id": "bucthqc",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 145,
       "width": 36,
       "height": 8,
@@ -93,7 +93,7 @@
     {
       "id": "bt6lxik",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 155,
       "width": 36,
       "height": 8,
@@ -102,7 +102,7 @@
     {
       "id": "bjaf209",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 165,
       "width": 36,
       "height": 21,
@@ -120,7 +120,7 @@
     {
       "id": "bd2n2ni",
       "type": "text",
-      "x": 82,
+      "x": 108,
       "y": 191,
       "width": 36,
       "height": 7,
