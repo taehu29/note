@@ -174,7 +174,7 @@
     {
       "id": "bdyniee",
       "type": "text",
-      "x": 42,
+      "x": 43,
       "y": 230,
       "width": 36,
       "height": 26,
@@ -263,6 +263,13 @@
       "fromNode": "bajd7ka",
       "fromSide": "right-top",
       "toNode": "bmt48ab",
+      "toSide": "left-top"
+    },
+    {
+      "id": "enlc1n9",
+      "fromNode": "b6r6v00",
+      "fromSide": "right-top",
+      "toNode": "bdyniee",
       "toSide": "left-top"
     },
     {
