@@ -88,7 +88,7 @@
       "y": 145,
       "width": 36,
       "height": 15,
-      "text": "<p><br></p>"
+      "text": "<p>$f \\colon A \\to B$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f$가 left cancellative, 즉 </p></div></div>"
     },
     {
       "id": "bucthqc",
