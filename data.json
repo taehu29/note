@@ -91,15 +91,6 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{C}^{\\mathrm{op}}) = \\mathrm{Ob}(\\mathcal{C}),\\qquad \\mathrm{Mor}_{\\mathcal{C}^{\\mathrm{op}}}(A,B) = \\mathrm{Mor}_{\\mathcal{C}}(B,A)$</p><p>으로 정의된 $\\mathcal{C}^{\\mathrm{op}}$를 <b>opposite category</b> of $\\mathcal{C}$라 한다. $(\\mathcal{C}^{\\mathrm{op}})^{\\mathrm{op}}=\\mathcal{C}$이다.</p>"
     },
     {
-      "id": "bucthqc",
-      "type": "text",
-      "x": 56,
-      "y": 148,
-      "width": 36,
-      "height": 8,
-      "text": "<p style=\"margin-bottom: 0.25em;\">Category $\\mathbf{Cat}, \\mathbf{CAT}$을</p><p style=\"padding-left: 2em;\">$\\mathrm{Ob}(\\mathbf{Cat})$ : small categories,$\\mkern99mu \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p style=\"padding-left: 2em; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathbf{CAT})$ : locally small categories,$\\qquad \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p>으로 정의한다. </p>"
-    },
-    {
       "id": "bhbvdo7",
       "type": "text",
       "x": 4,
@@ -109,22 +100,22 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여 class function $F \\colon \\mathcal{C} \\to \\mathcal{D}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\mathrm{Ob}(\\mathcal{C}) \\to \\mathrm{Ob}(\\mathcal{D}),\\quad \\mathrm{Hom}_{\\mathcal{C}}(A,B) \\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$F(\\mathrm{id}_{A})= \\mathrm{id}_{F(A)}\\mkern96mu \\forall A \\in \\mathrm{Ob}(\\mathcal{C})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$F(g \\circ f) = F(g) \\circ F(f)\\qquad \\forall f,g \\in \\mathrm{Mor}(\\mathcal{C})$</p></div></div><p style=\"margin-bottom: 1em;\">를 만족하면 $F$를 (<i>covariant</i>) <b>functor</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">Functor $F \\colon \\mathcal{C} \\to \\mathcal{D}$가</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall A, B \\in \\mathrm{Ob}(\\mathcal{C}),\\; \\mathrm{Hom}_{\\mathcal{C}}(A,B)\\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$ is injective</p><p style=\"margin-bottom: 0.25em;\">를 만족하면 $F$를 <b>faithful</b> functor라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall A, B \\in \\mathrm{Ob}(\\mathcal{C}),\\; \\mathrm{Hom}_{\\mathcal{C}}(A,B)\\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$ is surjective</p><p>를 만족하면 $F$를 <b>full</b> functor라 한다.</p></div></div></div></div>"
     },
     {
-      "id": "bt6lxik",
+      "id": "bucthqc",
       "type": "text",
       "x": 56,
       "y": 158,
       "width": 36,
       "height": 8,
-      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의된 $\\mathcal{D}^{\\mathcal{C}}$를 <b>functor category</b>라 한다.</p><p style=\"padding-left: 2em;\"><br></p>"
+      "text": "<p style=\"margin-bottom: 0.25em;\">Category $\\mathbf{Cat}, \\mathbf{CAT}$을</p><p style=\"padding-left: 2em;\">$\\mathrm{Ob}(\\mathbf{Cat})$ : small categories,$\\mkern99mu \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p style=\"padding-left: 2em; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathbf{CAT})$ : locally small categories,$\\qquad \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p>으로 정의한다. </p>"
     },
     {
-      "id": "bjaf209",
+      "id": "bt6lxik",
       "type": "text",
       "x": 56,
       "y": 168,
       "width": 36,
-      "height": 21,
-      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D},\\mathcal{E}$와 functor $F \\colon \\mathcal{C} \\to \\mathcal{E},\\; G \\colon \\mathcal{D} \\to \\mathcal{E}$에 대하여</p><p style=\"padding-left: 1em;\">$\\mathrm{Ob}(F \\!\\downarrow\\!G)$ : $(A,B,f)\\quad$where $A \\in \\mathrm{Ob}(\\mathcal{C}),\\; B \\in \\mathrm{Ob}(\\mathcal{D}),\\; f \\colon F(A) \\to G(B)$</p><p style=\"padding-left: 1em; margin-bottom: 0.5em;\">$\\mathrm{Mor}(F \\!\\downarrow\\!G)$ : $(h,k)\\quad$where $h \\colon A \\to A',\\; k \\colon B \\to B'$, satisfying</p><p style=\"padding-left: 1em; text-align: center; margin-bottom: 0.5em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$G(B)$};\n\\node at (-3,-2) {$F(A')$};\n\\node at (3,-2) {$G(B')$};\n\\draw[-&gt;,shorten=1.8] (-3,2) -- node[above] {$\\scriptstyle f$} (3,2);\n\\draw[-&gt;,shorten=1.8] (-3,-2) -- node[below] {$\\scriptstyle f$} (3,-2);\n\\draw[-&gt;,shorten=1] (-3,2) -- node[xshift=-1] {$\\scriptstyle F(h)$} (-3,-2);\n\\draw[-&gt;,shorten=1] (3,2) -- node[xshift=1] {$\\scriptstyle G(k)$} (3,-2);\n\\node at (0,0) {$\\circlearrowright$}\n\\end{tikzpicture}</p><p>으로 정의된 category $F \\!\\downarrow\\!G$를 <b>comma category</b>라 한다.</p><p style=\"margin-bottom: 0.5em;\">$A \\in \\mathcal{C}$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\mathcal{C}\\!\\downarrow\\! A =\\mathrm{id}_{\\mathcal{C}} \\!\\downarrow (1\\mkern-7mu 1 \\!\\to\\! A) \\qquad$$A\\!\\downarrow\\! \\mathcal{C} =(1\\mkern-7mu 1 \\!\\to\\! A)\\!\\downarrow \\mathrm{id}_{\\mathcal{C}}$</p><p>를 각각 <b>slice category</b>, <b>coslice category</b>라 한다.</p>"
+      "height": 8,
+      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의된 $\\mathcal{D}^{\\mathcal{C}}$를 <b>functor category</b>라 한다.</p><p style=\"padding-left: 2em;\"><br></p>"
     },
     {
       "id": "b87xsbc",
@@ -134,6 +125,15 @@
       "width": 36,
       "height": 22,
       "text": "<p style=\"margin-bottom: 0.5em;\">Functor $F,G \\colon \\mathcal{C} \\to \\mathcal{D}$에 대하여 class function</p><p style=\"text-align: center;\">$\\begin{aligned} \\eta \\colon \\mathrm{Ob}(\\mathcal{C}) &amp; \\to \\mathrm{Mor}(\\mathcal{D}) \\\\[-0.25em] A\\quad &amp; \\mapsto \\quad\\eta_{A}\\quad \\in \\mathrm{Hom}_{\\mathcal{D}}(F(A),G(A)) \\end{aligned}$</p><p>가 다음 조건</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\forall f \\in \\mathrm{Hom}_{\\mathcal{C}}(A,B),\\;\\eta_{A} \\circ G(f) = F(f) \\circ \\eta_{B}$</p><p style=\"text-align: center; margin-bottom: 0.75em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$F(B)$};\n\\node at (-3,-2) {$G(A)$};\n\\node at (3,-2) {$G(B)$};\n\\draw[-&gt;] (-1.25,2) -- node[above] {$\\scriptstyle F(f)$} (1.25,2);\n\\draw[-&gt;] (-1.25,-2) -- node[below] {$\\scriptstyle G(f)$} (1.25,-2);\n\\draw[-&gt;] (-3,1) -- node[left] {$\\scriptstyle \\eta_{A}$} (-3,-1);\n\\draw[-&gt;] (3,1) -- node[right] {$\\scriptstyle \\eta_{B}$} (3,-1);\n\\end{tikzpicture}</p><p style=\"margin-bottom: 1em;\">을 만족하면 $\\eta$를 <b>natural transformation</b>이라 하고, $\\eta \\colon F \\Rightarrow G$로 표시한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>모든 $A \\in \\mathrm{Ob(\\mathcal{C})}$에 대하여 $\\eta_{A}$가 isomorphism이면, $\\eta$를 <b>natural isomorphism</b>이라 한다.</p></div></div><p><br></p>"
+    },
+    {
+      "id": "bjaf209",
+      "type": "text",
+      "x": 56,
+      "y": 178,
+      "width": 36,
+      "height": 21,
+      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D},\\mathcal{E}$와 functor $F \\colon \\mathcal{C} \\to \\mathcal{E},\\; G \\colon \\mathcal{D} \\to \\mathcal{E}$에 대하여</p><p style=\"padding-left: 1em;\">$\\mathrm{Ob}(F \\!\\downarrow\\!G)$ : $(A,B,f)\\quad$where $A \\in \\mathrm{Ob}(\\mathcal{C}),\\; B \\in \\mathrm{Ob}(\\mathcal{D}),\\; f \\colon F(A) \\to G(B)$</p><p style=\"padding-left: 1em; margin-bottom: 0.5em;\">$\\mathrm{Mor}(F \\!\\downarrow\\!G)$ : $(h,k)\\quad$where $h \\colon A \\to A',\\; k \\colon B \\to B'$, satisfying</p><p style=\"padding-left: 1em; text-align: center; margin-bottom: 0.5em;\">\\begin{tikzpicture}\n\\node at (-3,2) {$F(A)$};\n\\node at (3,2) {$G(B)$};\n\\node at (-3,-2) {$F(A')$};\n\\node at (3,-2) {$G(B')$};\n\\draw[-&gt;,shorten=1.8] (-3,2) -- node[above] {$\\scriptstyle f$} (3,2);\n\\draw[-&gt;,shorten=1.8] (-3,-2) -- node[below] {$\\scriptstyle f$} (3,-2);\n\\draw[-&gt;,shorten=1] (-3,2) -- node[xshift=-1] {$\\scriptstyle F(h)$} (-3,-2);\n\\draw[-&gt;,shorten=1] (3,2) -- node[xshift=1] {$\\scriptstyle G(k)$} (3,-2);\n\\node at (0,0) {$\\circlearrowright$}\n\\end{tikzpicture}</p><p>으로 정의된 category $F \\!\\downarrow\\!G$를 <b>comma category</b>라 한다.</p><p style=\"margin-bottom: 0.5em;\">$A \\in \\mathcal{C}$에 대하여</p><p style=\"text-align: center; margin-bottom: 0.5em;\">$\\mathcal{C}\\!\\downarrow\\! A =\\mathrm{id}_{\\mathcal{C}} \\!\\downarrow (1\\mkern-7mu 1 \\!\\to\\! A) \\qquad$$A\\!\\downarrow\\! \\mathcal{C} =(1\\mkern-7mu 1 \\!\\to\\! A)\\!\\downarrow \\mathrm{id}_{\\mathcal{C}}$</p><p>를 각각 <b>slice category</b>, <b>coslice category</b>라 한다.</p>"
     },
     {
       "id": "bd2n2ni",
