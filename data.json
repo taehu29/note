@@ -64,6 +64,15 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(post-composition)</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$(pre-composition)</p></div></div><p style=\"margin-bottom: 0.5em;\">으로 정의한다. 이 때,</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f$는 monic $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_\\ast$는 injective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>$f$는 epic $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^\\ast$는 surjective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3.</span><div class=\"bullet-content\"><p>$f$는 section $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^\\ast$는 injective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4.</span><div class=\"bullet-content\"><p>$f$는 retraction $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_\\ast$는 surjective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">5.</span><div class=\"bullet-content\"><p>$f$는 isomorphism $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_\\ast$는 bijective</p><p>$\\mkern127mu\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^\\ast$는 bijective</p></div></div>"
     },
     {
+      "id": "boc8mql",
+      "type": "text",
+      "x": 56,
+      "y": 127,
+      "width": 36,
+      "height": 8,
+      "text": "<p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic,$\\quad f,g$는 epic $\\implies g \\circ f$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 section $\\implies f$는 section,$\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div>"
+    },
+    {
       "id": "b717peh",
       "type": "text",
       "x": 108,
@@ -73,13 +82,13 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여 $\\mathcal{S} \\subseteq \\mathcal{C}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall A \\in \\mathrm{Ob}(\\mathcal{S}),\\; \\mathrm{id}_{A} \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall f \\in \\mathrm{Mor}(\\mathcal{S}),\\; \\operatorname{dom}f, \\operatorname{cod}f \\in \\mathrm{Ob}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f,g \\in \\mathrm{Mor}(\\mathcal{S})\\; (g \\circ f \\in \\mathrm{Mor}(\\mathcal{C})) \\implies g \\circ f \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><p>를 만족하면 $\\mathcal{S}$를 <b>subcategory</b> of $\\mathcal{C}$라 한다. Subcategory $\\mathcal{S}$에 대하여 inclusion functor $\\mathcal{S} \\hookrightarrow \\mathcal{C}$가 full(따라서 fully faithful)일 때, $\\mathcal{S}$를 <b>full subcategory</b>라 한다. </p>"
     },
     {
-      "id": "boc8mql",
+      "id": "bfwk30y",
       "type": "text",
-      "x": 28,
-      "y": 136,
+      "x": 56,
+      "y": 137,
       "width": 36,
-      "height": 8,
-      "text": "<p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic,$\\quad f,g$는 epic $\\implies g \\circ f$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 section $\\implies f$는 section,$\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div>"
+      "height": 4,
+      "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는 $e \\circ e = e$을 만족한다. <span style=\"font-family: inherit; font-size: 1em;\">[</span><i style=\"font-family: inherit; font-size: 1em;\">idempotent</i><span style=\"font-family: inherit; font-size: 1em;\">]</span></p>"
     },
     {
       "id": "bhamp23",
@@ -98,15 +107,6 @@
       "width": 36,
       "height": 8,
       "text": "<p style=\"margin-bottom: 0.25em;\">Category $\\mathbf{Cat}, \\mathbf{CAT}$을</p><p style=\"padding-left: 2em;\">$\\mathrm{Ob}(\\mathbf{Cat})$ : small categories,$\\mkern99mu \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p style=\"padding-left: 2em; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathbf{CAT})$ : locally small categories,$\\qquad \\mathrm{Mor}(\\mathbf{Cat})$ : functors</p><p>으로 정의한다. </p>"
-    },
-    {
-      "id": "bfwk30y",
-      "type": "text",
-      "x": 48,
-      "y": 147,
-      "width": 36,
-      "height": 4,
-      "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는 $e \\circ e = e$을 만족한다. <span style=\"font-family: inherit; font-size: 1em;\">[</span><i style=\"font-family: inherit; font-size: 1em;\">idempotent</i><span style=\"font-family: inherit; font-size: 1em;\">]</span></p>"
     },
     {
       "id": "bhbvdo7",
@@ -219,6 +219,13 @@
   ],
   "edges": [
     {
+      "id": "e0r8d9v",
+      "fromNode": "bhrfxx1",
+      "fromSide": "right-top",
+      "toNode": "bfwk30y",
+      "toSide": "left-top"
+    },
+    {
       "id": "e2q3pc2",
       "fromNode": "bknmasi",
       "fromSide": "right-top",
@@ -282,9 +289,9 @@
       "toSide": "left-top"
     },
     {
-      "id": "eq5ujql",
+      "id": "eoi9qhf",
       "fromNode": "bhrfxx1",
-      "fromSide": "bottom-left",
+      "fromSide": "right-top",
       "toNode": "boc8mql",
       "toSide": "left-top"
     },
