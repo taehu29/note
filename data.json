@@ -73,15 +73,6 @@
       "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는 $e \\circ e = e$을 만족한다. <span style=\"font-family: inherit; font-size: 1em;\">[</span><i style=\"font-family: inherit; font-size: 1em;\">idempotent</i><span style=\"font-family: inherit; font-size: 1em;\">]</span></p>"
     },
     {
-      "id": "bhrfxx1",
-      "type": "text",
-      "x": 52,
-      "y": 144,
-      "width": 36,
-      "height": 32,
-      "text": "<p style=\"margin-bottom: 0.5em;\">$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(post-composition)</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$(pre-composition)</p></div></div><p style=\"margin-bottom: 0.5em;\">으로 정의한다. 이 때 $f$에 대하여 다음과 같이 정의한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f$는 <b>monomorphism</b>$\\begin{aligned}[t] \\iff &amp; f\\text{ is left cancellative, i.e.,} \\\\[-0.25em] &amp;\\forall g_1,g_2 \\colon A' \\to A,\\; (f \\circ g_1 = f \\circ g_2 \\implies g_1 = g_2) \\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is surjective}\\end{aligned}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>$f$는 <b>epimorphism</b> $\\mkern9mu\\begin{aligned}[t] \\iff &amp; f\\text{ is right cancellative, i.e.,} \\\\[-0.25em] &amp;\\forall g_1,g_2 \\colon B \\to B',\\; (g_1 \\circ f = g_2 \\circ f \\implies g_1 = g_2) \\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is injective}\\end{aligned}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3.</span><div class=\"bullet-content\"><p>$f$는 <b>section</b> $\\mkern24mu\\begin{aligned}[t] \\iff &amp; f\\text{ is right inverse, i.e.,}\\; \\exists g \\colon B \\to A,\\; g \\circ f = \\mathrm{id}_{A}\\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is injective}\\end{aligned}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4.</span><div class=\"bullet-content\"><p>$f$는 <b>retraction</b> $\\begin{aligned}[t] \\iff &amp; f\\text{ is left inverse, i.e.,}\\; \\exists g \\colon B \\to A,\\; f \\circ g = \\mathrm{id}_{B}\\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f_\\ast \\text{ is surjective}\\end{aligned}$</p></div></div>"
-    },
-    {
       "id": "bhbvdo7",
       "type": "text",
       "x": 4,
@@ -89,6 +80,15 @@
       "width": 36,
       "height": 19,
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여 class function $F \\colon \\mathcal{C} \\to \\mathcal{D}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\mathrm{Ob}(\\mathcal{C}) \\to \\mathrm{Ob}(\\mathcal{D}),\\quad \\mathrm{Hom}_{\\mathcal{C}}(A,B) \\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$F(\\mathrm{id}_{A})= \\mathrm{id}_{F(A)}\\mkern96mu \\forall A \\in \\mathrm{Ob}(\\mathcal{C})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$F(g \\circ f) = F(g) \\circ F(f)\\qquad \\forall f,g \\in \\mathrm{Mor}(\\mathcal{C})$</p></div></div><p style=\"margin-bottom: 1em;\">를 만족하면 $F$를 (<i>covariant</i>) <b>functor</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">Functor $F \\colon \\mathcal{C} \\to \\mathcal{D}$가</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall A, B \\in \\mathrm{Ob}(\\mathcal{C}),\\; \\mathrm{Hom}_{\\mathcal{C}}(A,B)\\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$ is injective</p><p style=\"margin-bottom: 0.25em;\">를 만족하면 $F$를 <b>faithful</b> functor라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall A, B \\in \\mathrm{Ob}(\\mathcal{C}),\\; \\mathrm{Hom}_{\\mathcal{C}}(A,B)\\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$ is surjective</p><p>를 만족하면 $F$를 <b>full</b> functor라 한다.</p></div></div></div></div>"
+    },
+    {
+      "id": "buozbig",
+      "type": "text",
+      "x": 53,
+      "y": 145,
+      "width": 36,
+      "height": 15,
+      "text": "<p><br></p>"
     },
     {
       "id": "bucthqc",
@@ -107,6 +107,15 @@
       "width": 36,
       "height": 8,
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의된 $\\mathcal{D}^{\\mathcal{C}}$를 <b>functor category</b>라 한다.</p><p style=\"padding-left: 2em;\"><br></p>"
+    },
+    {
+      "id": "bhrfxx1",
+      "type": "text",
+      "x": 53,
+      "y": 164,
+      "width": 36,
+      "height": 32,
+      "text": "<p style=\"margin-bottom: 0.5em;\">$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(post-composition)</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$(pre-composition)</p></div></div><p style=\"margin-bottom: 0.5em;\">으로 정의한다. 이 때 $f$에 대하여 다음과 같이 정의한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f$는 <b>monomorphism</b>$\\begin{aligned}[t] \\iff &amp; f\\text{ is left cancellative, i.e.,} \\\\[-0.25em] &amp;\\forall g_1,g_2 \\colon A' \\to A,\\; (f \\circ g_1 = f \\circ g_2 \\implies g_1 = g_2) \\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is surjective}\\end{aligned}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>$f$는 <b>epimorphism</b> $\\mkern9mu\\begin{aligned}[t] \\iff &amp; f\\text{ is right cancellative, i.e.,} \\\\[-0.25em] &amp;\\forall g_1,g_2 \\colon B \\to B',\\; (g_1 \\circ f = g_2 \\circ f \\implies g_1 = g_2) \\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is injective}\\end{aligned}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3.</span><div class=\"bullet-content\"><p>$f$는 <b>section</b> $\\mkern24mu\\begin{aligned}[t] \\iff &amp; f\\text{ is right inverse, i.e.,}\\; \\exists g \\colon B \\to A,\\; g \\circ f = \\mathrm{id}_{A}\\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f^\\ast \\text{ is injective}\\end{aligned}$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4.</span><div class=\"bullet-content\"><p>$f$는 <b>retraction</b> $\\begin{aligned}[t] \\iff &amp; f\\text{ is left inverse, i.e.,}\\; \\exists g \\colon B \\to A,\\; f \\circ g = \\mathrm{id}_{B}\\\\ \\iff &amp; \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\;f_\\ast \\text{ is surjective}\\end{aligned}$</p></div></div>"
     },
     {
       "id": "bjaf209",
