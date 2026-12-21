@@ -275,6 +275,13 @@
       "toSide": "left-top"
     },
     {
+      "id": "eo4rusf",
+      "fromNode": "bhamp23",
+      "fromSide": "left-top",
+      "toNode": "bhbvdo7",
+      "toSide": "left-top"
+    },
+    {
       "id": "exeqcjk",
       "fromNode": "bajd7ka",
       "fromSide": "left-top",
@@ -292,7 +299,7 @@
       "id": "ey3vyl3",
       "fromNode": "blwhl9e",
       "fromSide": "left-top",
-      "toNode": "bhbvdo7",
+      "toNode": "bhamp23",
       "toSide": "left-top"
     },
     {
