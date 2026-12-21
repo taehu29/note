@@ -82,15 +82,6 @@
       "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C}$에 대하여 $\\mathcal{S} \\subseteq \\mathcal{C}$가</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall A \\in \\mathrm{Ob}(\\mathcal{S}),\\; \\mathrm{id}_{A} \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$\\forall f \\in \\mathrm{Mor}(\\mathcal{S}),\\; \\operatorname{dom}f, \\operatorname{cod}f \\in \\mathrm{Ob}(\\mathcal{S})$</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f,g \\in \\mathrm{Mor}(\\mathcal{S})\\; (g \\circ f \\in \\mathrm{Mor}(\\mathcal{C})) \\implies g \\circ f \\in \\mathrm{Mor}(\\mathcal{S})$</p></div></div><p>를 만족하면 $\\mathcal{S}$를 <b>subcategory</b> of $\\mathcal{C}$라 한다. Subcategory $\\mathcal{S}$에 대하여 inclusion functor $\\mathcal{S} \\hookrightarrow \\mathcal{C}$가 full(따라서 fully faithful)일 때, $\\mathcal{S}$를 <b>full subcategory</b>라 한다. </p>"
     },
     {
-      "id": "bfwk30y",
-      "type": "text",
-      "x": 56,
-      "y": 137,
-      "width": 36,
-      "height": 4,
-      "text": "<p>$r \\circ s = \\mathrm{id}_{A}$일 때, $e = s \\circ r$는 $e \\circ e = e$을 만족한다. <span style=\"font-family: inherit; font-size: 1em;\">[</span><i style=\"font-family: inherit; font-size: 1em;\">idempotent</i><span style=\"font-family: inherit; font-size: 1em;\">]</span></p>"
-    },
-    {
       "id": "bhamp23",
       "type": "text",
       "x": 4,
@@ -156,7 +147,7 @@
     {
       "id": "bix69q1",
       "type": "text",
-      "x": 6,
+      "x": 4,
       "y": 199,
       "width": 36,
       "height": 14,
@@ -219,17 +210,17 @@
   ],
   "edges": [
     {
-      "id": "e0r8d9v",
-      "fromNode": "bhrfxx1",
-      "fromSide": "right-top",
-      "toNode": "bfwk30y",
-      "toSide": "left-top"
-    },
-    {
       "id": "e2q3pc2",
       "fromNode": "bknmasi",
       "fromSide": "right-top",
       "toNode": "bdyniee",
+      "toSide": "left-top"
+    },
+    {
+      "id": "e2tm1ok",
+      "fromNode": "b87xsbc",
+      "fromSide": "left-top",
+      "toNode": "bix69q1",
       "toSide": "left-top"
     },
     {
@@ -314,13 +305,6 @@
       "fromNode": "blwhl9e",
       "fromSide": "left-top",
       "toNode": "bhamp23",
-      "toSide": "left-top"
-    },
-    {
-      "id": "ey8ppro",
-      "fromNode": "b87xsbc",
-      "fromSide": "bottom-left",
-      "toNode": "bix69q1",
       "toSide": "left-top"
     }
   ]
