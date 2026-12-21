@@ -30,7 +30,7 @@
     {
       "id": "bmt48ab",
       "type": "text",
-      "x": 69,
+      "x": 56,
       "y": 99,
       "width": 36,
       "height": 33,
@@ -244,6 +244,13 @@
       "fromNode": "blwhl9e",
       "fromSide": "bottom-left",
       "toNode": "bhamp23",
+      "toSide": "left-top"
+    },
+    {
+      "id": "eehnz15",
+      "fromNode": "buozbig",
+      "fromSide": "right-top",
+      "toNode": "bmt48ab",
       "toSide": "left-top"
     },
     {
