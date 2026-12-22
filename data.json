@@ -66,8 +66,8 @@
     {
       "id": "boc8mql",
       "type": "text",
-      "x": 57,
-      "y": 119,
+      "x": 55,
+      "y": 117,
       "width": 36,
       "height": 8,
       "text": "<p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic,$\\quad f,g$는 epic $\\implies g \\circ f$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 section $\\implies f$는 section,$\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div>"
