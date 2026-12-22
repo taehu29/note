@@ -79,7 +79,7 @@
         .node {
             position: absolute;
             box-sizing: border-box;
-            border: 0.125em solid var(--color-d);
+            border: 0.125em solid var(--color-c);
             z-index: 1;
         }
 
@@ -173,7 +173,7 @@
         .edge {
             position: absolute;
             --edge-thickness: 0.75em;
-            --edge-color: var(--color-d);
+            --edge-color: var(--color-c);
             z-index: 0;
             pointer-events: none;
         }
@@ -220,7 +220,7 @@
 
         /* selected 상태 스타일 */
         .node.selected {
-            outline: 3px dashed var(--color-e);
+            border-color: var(--color-e);
             z-index: 6;
             cursor: move;
         }
@@ -236,11 +236,8 @@
         }
 
         .edge.selected {
+            --edge-color: var(--color-e);
             z-index: 5;
-        }
-
-        .edge.selected .edge-select-outline {
-            opacity: 1;
         }
 
         /* node 리사이즈 핸들 (단일 선택 시에만 활성화) */
