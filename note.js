@@ -3,10 +3,10 @@
  * 
  * [설계 아키텍처]
  * Phase 1: Viewport & Grid (Pan, Zoom, Coordinate System)
- * Phase 2: In-Memory Data Store & Element Rendering (Box & Line)
- * Phase 3: Selection Manager & Transforms (Multi Drag, Edge Resize, Marquee)
+ * Phase 2: In-Memory Data Store & Element Rendering (Node & Edge)
+ * Phase 3: Selection Manager & Transforms (Multi Drag, Resize, Marquee)
  * Phase 4: History Management & Deletion
- * Phase 5: Add Mode & Creation Tools (Box & Line Creation)
+ * Phase 5: Add Mode & Creation Tools (Node & Edge Creation)
  * Phase 6: Rich Text & LaTeX Renderer Integration
  * Phase 7: Local File Sync (File System Access API & IndexedDB)
  */
@@ -25,8 +25,8 @@
         DEFAULT_SCALE: 0.5 / Math.pow(1.1, 3), // 기본 배율 (~0.3756, 75%)
         ZOOM_FACTOR: 1.1,               // 줌 배율 단계 승수
         TOOLTIP_HIDE_DELAY_MS: 1000,    // 툴팁 자동 숨김 시간
-        DEFAULT_BOX_WIDTH_EM: 18,       // 신규 박스 기본 너비 (em)
-        DEFAULT_BOX_HEIGHT_EM: 10       // 신규 박스 기본 높이 (em)
+        DEFAULT_NODE_WIDTH_EM: 18,      // 신규 노드 기본 너비 (em)
+        DEFAULT_NODE_HEIGHT_EM: 10      // 신규 노드 기본 높이 (em)
     };
 
     // 규격화된 배율 단계 (scale 0.5 = 100% 기준, 1.1배 비율 고정)
@@ -1266,12 +1266,12 @@
     // =========================================================================
     // 3. 기하 및 영역 교차 판정 알고리즘 (Geometry & Intersection Utils)
     // =========================================================================
-    function isBoxItemIntersecting(item, mLeft, mTop, mRight, mBottom) {
-        const bLeft = item.left;
-        const bTop = item.top;
-        const bRight = bLeft + item.width;
-        const bBottom = bTop + item.height;
-        return !(bRight < mLeft || bLeft > mRight || bBottom < mTop || bTop > mBottom);
+    function isNodeItemIntersecting(item, mLeft, mTop, mRight, mBottom) {
+        const nLeft = item.left;
+        const nTop = item.top;
+        const nRight = nLeft + item.width;
+        const nBottom = nTop + item.height;
+        return !(nRight < mLeft || nLeft > mRight || nBottom < mTop || nTop > mBottom);
     }
 
     const ANCHOR_SIDES = [
@@ -1367,7 +1367,7 @@
         const s2 = d2 ? { x: p2.x + d2.dx * stub2, y: p2.y + d2.dy * stub2 } : { x: p2.x, y: p2.y };
 
         // 3. 기본: s1 -> s2 를 세로 먼저, 가로 나중 (s1.x, s2.y)으로 연결
-        //    단, s1이 수직 방향(top/bottom)으로 나왔는데 s2가 정반대(박스 쪽)에 있으면 가로 먼저 이동해 되돌아감 방지
+        //    단, s1이 수직 방향(top/bottom)으로 나왔는데 s2가 정반대(노드 쪽)에 있으면 가로 먼저 이동해 되돌아감 방지
         let mid;
         if (d1.dy !== 0 && (s2.y - p1.y) * d1.dy <= 0 && Math.abs(s2.x - s1.x) > 1e-6) {
             mid = { x: s2.x, y: s1.y };
@@ -1686,88 +1686,88 @@
             this.textEditor = null;
         }
 
-        generateId(prefix = 'b') {
+        generateId(prefix = 'n') {
             return prefix + Math.random().toString(36).substring(2, 8);
         }
 
-        createBoxPreview(left, top) {
-            const boxId = this.generateId('b');
-            const boxDiv = document.createElement('div');
-            boxDiv.className = 'box';
-            boxDiv.id = boxId;
-            boxDiv.style.left = `${left}em`;
-            boxDiv.style.top = `${top}em`;
-            boxDiv.style.width = `1em`;
-            boxDiv.style.height = `1em`;
-            boxDiv.dataset.left = left;
-            boxDiv.dataset.top = top;
-            boxDiv.dataset.width = 1;
-            boxDiv.dataset.height = 1;
+        createNodePreview(left, top) {
+            const nodeId = this.generateId('n');
+            const nodeDiv = document.createElement('div');
+            nodeDiv.className = 'node';
+            nodeDiv.id = nodeId;
+            nodeDiv.style.left = `${left}em`;
+            nodeDiv.style.top = `${top}em`;
+            nodeDiv.style.width = `1em`;
+            nodeDiv.style.height = `1em`;
+            nodeDiv.dataset.left = left;
+            nodeDiv.dataset.top = top;
+            nodeDiv.dataset.width = 1;
+            nodeDiv.dataset.height = 1;
 
             const contentsDiv = document.createElement('div');
-            contentsDiv.className = 'box-contents';
+            contentsDiv.className = 'node-contents';
 
             const textDiv = document.createElement('div');
-            textDiv.className = 'box-text';
+            textDiv.className = 'node-text';
             contentsDiv.appendChild(textDiv);
-            boxDiv.appendChild(contentsDiv);
+            nodeDiv.appendChild(contentsDiv);
 
-            // 4방향 에지 리사이즈 핸들
-            ['top', 'bottom', 'left', 'right'].forEach(edge => {
+            // 4방향 리사이즈 핸들
+            ['top', 'bottom', 'left', 'right'].forEach(side => {
                 const handle = document.createElement('div');
-                handle.className = `box-edge box-edge-${edge}`;
-                handle.dataset.edge = edge;
-                boxDiv.appendChild(handle);
+                handle.className = `node-resize node-resize-${side}`;
+                handle.dataset.resizeSide = side;
+                nodeDiv.appendChild(handle);
             });
 
             // 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치)
             ANCHOR_SIDES.forEach(side => {
                 const anchor = document.createElement('div');
-                anchor.className = `box-anchor box-anchor-${side}`;
+                anchor.className = `node-anchor node-anchor-${side}`;
                 anchor.dataset.side = side;
-                boxDiv.appendChild(anchor);
+                nodeDiv.appendChild(anchor);
             });
 
-            this.gridEl.appendChild(boxDiv);
-            return boxDiv;
+            this.gridEl.appendChild(nodeDiv);
+            return nodeDiv;
         }
 
-        registerBoxElement(boxDiv, left, top, width, height, text = '', lazy = false) {
+        registerNodeElement(nodeDiv, left, top, width, height, text = '', lazy = false) {
             const item = {
-                id: boxDiv.id,
-                type: 'box',
+                id: nodeDiv.id,
+                type: 'node',
                 left,
                 top,
                 width,
                 height,
                 text,
-                element: boxDiv,
+                element: nodeDiv,
                 isRendered: !lazy
             };
 
-            this.elementsMap.set(boxDiv.id, item);
+            this.elementsMap.set(nodeDiv.id, item);
             this.viewport.ensureGridSize(left + width, top + height);
             if (!lazy) {
-                this.renderSingleBox(item);
+                this.renderSingleNode(item);
             }
             return item;
         }
 
-        createBoxElement(id, left, top, width, height, text = '', lazy = false) {
-            const boxDiv = this.createBoxPreview(left, top);
-            if (id) boxDiv.id = id;
-            boxDiv.style.width = `${width}em`;
-            boxDiv.style.height = `${height}em`;
-            boxDiv.dataset.width = width;
-            boxDiv.dataset.height = height;
+        createNodeElement(id, left, top, width, height, text = '', lazy = false) {
+            const nodeDiv = this.createNodePreview(left, top);
+            if (id) nodeDiv.id = id;
+            nodeDiv.style.width = `${width}em`;
+            nodeDiv.style.height = `${height}em`;
+            nodeDiv.dataset.width = width;
+            nodeDiv.dataset.height = height;
 
-            const textDiv = boxDiv.querySelector('.box-text');
+            const textDiv = nodeDiv.querySelector('.node-text');
             if (textDiv) {
                 textDiv.innerHTML = lazy ? '' : parseMathToHtml(text);
             }
 
-            this.registerBoxElement(boxDiv, left, top, width, height, text, lazy);
-            return boxDiv;
+            this.registerNodeElement(nodeDiv, left, top, width, height, text, lazy);
+            return nodeDiv;
         }
 
         getNodeAnchorPoint(nodeItem, side) {
@@ -1800,7 +1800,7 @@
             if (!edgeItem) return null;
             const fromItem = this.elementsMap.get(edgeItem.fromNode);
             const toItem = this.elementsMap.get(edgeItem.toNode);
-            if (!fromItem || fromItem.type !== 'box' || !toItem || toItem.type !== 'box') {
+            if (!fromItem || fromItem.type !== 'node' || !toItem || toItem.type !== 'node') {
                 return null;
             }
             const p1 = this.getNodeAnchorPoint(fromItem, edgeItem.fromSide);
@@ -1823,13 +1823,13 @@
         createEdgeSvgStructure(edgeDiv) {
             const svgNS = 'http://www.w3.org/2000/svg';
             const svg = document.createElementNS(svgNS, 'svg');
-            svg.setAttribute('class', 'line-svg');
+            svg.setAttribute('class', 'edge-svg');
 
             const outlinePath = document.createElementNS(svgNS, 'path');
-            outlinePath.setAttribute('class', 'line-select-outline');
+            outlinePath.setAttribute('class', 'edge-select-outline');
 
             const mainPath = document.createElementNS(svgNS, 'path');
-            mainPath.setAttribute('class', 'line-path');
+            mainPath.setAttribute('class', 'edge-path');
 
             svg.appendChild(outlinePath);
             svg.appendChild(mainPath);
@@ -1851,28 +1851,28 @@
             maxX += PAD;
             maxY += PAD;
 
-            const boxW = Math.max(0.1, maxX - minX);
-            const boxH = Math.max(0.1, maxY - minY);
+            const svgW = Math.max(0.1, maxX - minX);
+            const svgH = Math.max(0.1, maxY - minY);
 
             edgeDiv.style.left = `${minX}em`;
             edgeDiv.style.top = `${minY}em`;
-            edgeDiv.style.width = `${boxW}em`;
-            edgeDiv.style.height = `${boxH}em`;
+            edgeDiv.style.width = `${svgW}em`;
+            edgeDiv.style.height = `${svgH}em`;
             edgeDiv.style.transform = '';
 
-            const svg = edgeDiv.querySelector('.line-svg');
+            const svg = edgeDiv.querySelector('.edge-svg');
             if (svg) {
-                svg.setAttribute('viewBox', `0 0 ${boxW} ${boxH}`);
+                svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
             }
 
             const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x - minX} ${p.y - minY}`).join(' ');
-            const outlinePath = edgeDiv.querySelector('.line-select-outline');
-            const mainPath = edgeDiv.querySelector('.line-path');
+            const outlinePath = edgeDiv.querySelector('.edge-select-outline');
+            const mainPath = edgeDiv.querySelector('.edge-path');
             if (outlinePath) outlinePath.setAttribute('d', d);
             if (mainPath) mainPath.setAttribute('d', d);
 
-            const startHandle = edgeDiv.querySelector('.line-point-start');
-            const endHandle = edgeDiv.querySelector('.line-point-end');
+            const startHandle = edgeDiv.querySelector('.edge-point-start');
+            const endHandle = edgeDiv.querySelector('.edge-point-end');
             if (startHandle) {
                 startHandle.style.left = `${pts[0].x - minX}em`;
                 startHandle.style.top = `${pts[0].y - minY}em`;
@@ -1886,7 +1886,7 @@
 
         createEdgePreview(p1, fromSide) {
             const edgeDiv = document.createElement('div');
-            edgeDiv.className = 'line is-preview';
+            edgeDiv.className = 'edge is-preview';
             this.createEdgeSvgStructure(edgeDiv);
             this.gridEl.appendChild(edgeDiv);
 
@@ -1898,14 +1898,14 @@
         createEdgeElement(id, fromNode, fromSide, toNode, toSide) {
             const edgeId = id || this.generateId('e');
             const edgeDiv = document.createElement('div');
-            edgeDiv.className = 'line';
+            edgeDiv.className = 'edge';
             edgeDiv.id = edgeId;
 
             this.createEdgeSvgStructure(edgeDiv);
 
             ['start', 'end'].forEach(point => {
                 const handle = document.createElement('div');
-                handle.className = `line-point line-point-${point}`;
+                handle.className = `edge-point edge-point-${point}`;
                 handle.dataset.point = point;
                 edgeDiv.appendChild(handle);
             });
@@ -1954,10 +1954,10 @@
             return false;
         }
 
-        renderSingleBox(item) {
-            if (!item || item.type !== 'box') return;
+        renderSingleNode(item) {
+            if (!item || item.type !== 'node') return;
             if (item.isRendered) return;
-            const textEl = item.element?.querySelector('.box-text');
+            const textEl = item.element?.querySelector('.node-text');
             if (!textEl) return;
             if (item.element.classList.contains('is-editing')) return;
 
@@ -1969,7 +1969,7 @@
             }
         }
 
-        renderVisibleBoxes() {
+        renderVisibleNodes() {
             if (!this.viewport) return;
 
             // 현재 뷰포트 중심 좌표 (em 단위)
@@ -1993,28 +1993,28 @@
             const unrenderedOutside = [];
 
             this.elementsMap.forEach((item) => {
-                if (item.type !== 'box') return;
+                if (item.type !== 'node') return;
                 if (item.isRendered) return;
 
-                const boxRight = item.left + item.width;
-                const boxBottom = item.top + item.height;
-                const isOverlap = (boxRight >= viewMinX && item.left <= viewMaxX && boxBottom >= viewMinY && item.top <= viewMaxY);
+                const nodeRight = item.left + item.width;
+                const nodeBottom = item.top + item.height;
+                const isOverlap = (nodeRight >= viewMinX && item.left <= viewMaxX && nodeBottom >= viewMinY && item.top <= viewMaxY);
 
                 if (isOverlap) {
-                    this.renderSingleBox(item);
+                    this.renderSingleNode(item);
                 } else {
                     unrenderedOutside.push(item);
                 }
             });
 
-            // 200em 영역 밖의 미렌더링 박스들은 브라우저 유휴 시간에 백그라운드 선렌더링
+            // 200em 영역 밖의 미렌더링 노드들은 브라우저 유휴 시간에 백그라운드 선렌더링
             this.scheduleIdleRendering(unrenderedOutside);
         }
 
-        queueRenderVisibleBoxes(delay = 100) {
+        queueRenderVisibleNodes(delay = 100) {
             if (this.renderQueueTimeout) clearTimeout(this.renderQueueTimeout);
             this.renderQueueTimeout = setTimeout(() => {
-                this.renderVisibleBoxes();
+                this.renderVisibleNodes();
             }, delay);
         }
 
@@ -2033,7 +2033,7 @@
                 while (idx < items.length && (deadline ? deadline.timeRemaining() > 2 : true)) {
                     const item = items[idx++];
                     if (item && !item.isRendered) {
-                        this.renderSingleBox(item);
+                        this.renderSingleNode(item);
                     }
                 }
                 if (idx < items.length) {
@@ -2053,7 +2053,7 @@
             const item = this.elementsMap.get(id);
             if (!item) return;
 
-            if (item.type === 'box') {
+            if (item.type === 'node') {
                 const connectedEdgeIds = [];
                 this.elementsMap.forEach((other, otherId) => {
                     if (other.type === 'edge' && (other.fromNode === id || other.toNode === id)) {
@@ -2087,7 +2087,7 @@
                     }
                 });
             } else {
-                document.querySelectorAll('.box.selected, .line.selected').forEach(el => {
+                document.querySelectorAll('.node.selected, .edge.selected').forEach(el => {
                     if (!this.selectedElements.has(el)) {
                         el.classList.remove('selected');
                     }
@@ -2169,10 +2169,10 @@
             const nodes = [];
             const edges = [];
             this.store.elementsMap.forEach(item => {
-                if (item.type === 'box') {
+                if (item.type === 'node') {
                     let textContent = '';
                     if (item.element && item.element.classList.contains('is-editing')) {
-                        const textEl = item.element.querySelector('.box-text');
+                        const textEl = item.element.querySelector('.node-text');
                         textContent = textEl ? serializeHtmlToText(textEl) : (item.text || '');
                     } else {
                         textContent = item.text || '';
@@ -2232,13 +2232,13 @@
         restoreSnapshot(jsonStr) {
             if (!jsonStr) return;
             const parsed = JSON.parse(jsonStr);
-            const nodes = Array.isArray(parsed) ? parsed.filter(it => it.type === 'box') : (parsed.nodes || []);
+            const nodes = Array.isArray(parsed) ? parsed.filter(it => it.type === 'node' || it.type === 'box') : (parsed.nodes || []);
             const edges = Array.isArray(parsed) ? [] : (parsed.edges || []);
 
             const targetNodeIds = new Set(nodes.map(n => n.id));
             const targetEdgeIds = new Set(edges.map(e => e.id));
 
-            // 1. 스냅샷에 없는 edge 먼저 삭제, 이후 없는 box 삭제
+            // 1. 스냅샷에 없는 edge 먼저 삭제, 이후 없는 node 삭제
             const currentIds = Array.from(this.store.elementsMap.keys());
             currentIds.forEach(id => {
                 const data = this.store.elementsMap.get(id);
@@ -2249,7 +2249,7 @@
             });
             Array.from(this.store.elementsMap.keys()).forEach(id => {
                 const data = this.store.elementsMap.get(id);
-                if (data && data.type === 'box' && !targetNodeIds.has(id)) {
+                if (data && data.type === 'node' && !targetNodeIds.has(id)) {
                     if (data.element) this.selectionManager.selectedElements.delete(data.element);
                     this.store.removeElement(id);
                 }
@@ -2265,7 +2265,7 @@
 
                 const existing = this.store.elementsMap.get(node.id);
                 if (!existing) {
-                    this.store.createBoxElement(node.id, x, y, width, height, text);
+                    this.store.createNodeElement(node.id, x, y, width, height, text);
                 } else {
                     existing.left = x;
                     existing.top = y;
@@ -2285,7 +2285,7 @@
                     el.style.width = `${width}em`;
                     el.style.height = `${height}em`;
 
-                    const textEl = el.querySelector('.box-text');
+                    const textEl = el.querySelector('.node-text');
                     if (textEl && textChanged) {
                         textEl.innerHTML = parseMathToHtml(text);
                     }
@@ -2318,7 +2318,7 @@
             let maxCol = 0;
             let maxRow = 0;
             this.store.elementsMap.forEach(item => {
-                if (item.type === 'box') {
+                if (item.type === 'node') {
                     const right = item.left + item.width;
                     const bottom = item.top + item.height;
                     if (right > maxCol) maxCol = right;
@@ -2361,7 +2361,7 @@
             this.store = store;
             this.selectionManager = selectionManager;
             this.historyManager = historyManager;
-            this.activeBox = null;
+            this.activeNode = null;
             this.textEditingInitialSnapshot = null;
 
             this.mathBubbleEl = document.getElementById('math-mini-code-bubble');
@@ -2802,8 +2802,8 @@
         }
 
         insertNewGraphAtCaret() {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3026,7 +3026,7 @@
                 node = node.parentNode;
             }
             const item = node?.closest?.('.bullet-item');
-            if (item && this.activeBox && this.activeBox.contains(item)) {
+            if (item && this.activeNode && this.activeNode.contains(item)) {
                 return item;
             }
             return null;
@@ -3036,8 +3036,8 @@
         // - 일반 <p>에서 글머리 추가 시 -> 해당 <p>(내용 포함)가 그대로 list(.bullet-item) 안으로 들어감
         // - list 안에서 글머리 추가 시 -> 그 안에서 새 하위 list(.bullet-item) 추가
         insertBulletItem() {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3238,7 +3238,7 @@
         // [규칙 5]: list의 맨 앞에서 Backspace를 하면 글머리 삭제하고 일반 <p>로 복귀
         removeBulletItem(currentBullet) {
             const contentEl = currentBullet.querySelector(':scope > .bullet-content');
-            const textEl = this.activeBox?.querySelector('.box-text');
+            const textEl = this.activeNode?.querySelector('.node-text');
             if (!textEl || !contentEl) return;
 
             const childNodes = Array.from(contentEl.childNodes);
@@ -3273,8 +3273,8 @@
         }
 
         applyFormat(formatType) {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3304,8 +3304,8 @@
         }
 
         applyAlignment(alignType) {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3377,8 +3377,8 @@
         }
 
         applyIndent(delta) {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3516,8 +3516,8 @@
         }
 
         applyBottomMargin(delta) {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3588,8 +3588,8 @@
         }
 
         insertNewMathAtCaret() {
-            if (!this.activeBox) return;
-            const textEl = this.activeBox.querySelector('.box-text');
+            if (!this.activeNode) return;
+            const textEl = this.activeNode.querySelector('.node-text');
             if (!textEl) return;
 
             textEl.focus();
@@ -3746,7 +3746,7 @@
         placeCaretAfterNode(node) {
             if (!node || !node.parentNode) return;
             const parent = node.parentNode;
-            const textEl = this.activeBox?.querySelector('.box-text');
+            const textEl = this.activeNode?.querySelector('.node-text');
             if (textEl) textEl.focus();
 
             this.cleanupDummyBrInParagraph(parent);
@@ -3780,7 +3780,7 @@
         placeCaretBeforeNode(node) {
             if (!node || !node.parentNode) return;
             const parent = node.parentNode;
-            const textEl = this.activeBox?.querySelector('.box-text');
+            const textEl = this.activeNode?.querySelector('.node-text');
             if (textEl) textEl.focus();
 
             this.cleanupDummyBrInParagraph(parent);
@@ -4367,13 +4367,13 @@
             }
         }
 
-        bindTextEvents(textEl, boxEl) {
+        bindTextEvents(textEl, nodeEl) {
             if (textEl._hasEditListeners) return;
             textEl._hasEditListeners = true;
 
             // 이벤트 위임: 수식, 그래프, 글머리 마커 클릭 이벤트 통합 처리
             textEl.addEventListener('click', (e) => {
-                if (!boxEl.classList.contains('is-editing')) return;
+                if (!nodeEl.classList.contains('is-editing')) return;
 
                 const mathSpan = e.target.closest('.inline-math');
                 if (mathSpan && textEl.contains(mathSpan)) {
@@ -4399,7 +4399,7 @@
 
             // 타이핑(input) 최적화: 전체 DOM 순회 대신 현재 커서 위치의 블록만 O(1) 검사
             textEl.addEventListener('input', () => {
-                // 전체 삭제(Ctrl+A -> Backspace 등)로 인해 박스가 완전히 빈 경우 표준 블록 구조 복원
+                // 전체 삭제(Ctrl+A -> Backspace 등)로 인해 노드가 완전히 빈 경우 표준 블록 구조 복원
                 if (!textEl.children.length || textEl.innerHTML.trim() === '' || textEl.innerHTML.trim() === '<br>') {
                     textEl.innerHTML = '<p><br></p>';
                     this.placeCaretAtNodeStart(textEl.firstElementChild);
@@ -4525,7 +4525,7 @@
                 if (e.key === 'Escape') {
                     e.preventDefault();
                     e.stopPropagation();
-                    this.stopEditing(boxEl);
+                    this.stopEditing(nodeEl);
                     return;
                 }
 
@@ -4600,26 +4600,26 @@
             });
         }
 
-        startEditing(boxEl, clientX, clientY) {
-            if (!boxEl || boxEl.classList.contains('is-editing')) return;
+        startEditing(nodeEl, clientX, clientY) {
+            if (!nodeEl || nodeEl.classList.contains('is-editing')) return;
 
-            if (this.activeBox && this.activeBox !== boxEl) {
-                this.stopEditing(this.activeBox);
+            if (this.activeNode && this.activeNode !== nodeEl) {
+                this.stopEditing(this.activeNode);
             }
 
             if (this.historyManager) {
                 this.textEditingInitialSnapshot = this.historyManager.captureSnapshot();
             }
 
-            this.activeBox = boxEl;
-            boxEl.classList.add('is-editing');
+            this.activeNode = nodeEl;
+            nodeEl.classList.add('is-editing');
 
-            const textEl = boxEl.querySelector('.box-text');
+            const textEl = nodeEl.querySelector('.node-text');
             if (!textEl) return;
 
-            const item = this.store.elementsMap.get(boxEl.id);
+            const item = this.store.elementsMap.get(nodeEl.id);
             if (item && !item.isRendered) {
-                this.store.renderSingleBox(item);
+                this.store.renderSingleNode(item);
             }
             const initialText = (item && item.text !== undefined) ? item.text : '';
 
@@ -4629,7 +4629,7 @@
             }
             this.normalizeBlocks(textEl);
 
-            this.bindTextEvents(textEl, boxEl);
+            this.bindTextEvents(textEl, nodeEl);
             this.initMathInContainer(textEl);
             this.initGraphInContainer(textEl);
             this.initBulletsInContainer(textEl);
@@ -4640,11 +4640,11 @@
                 this.placeCaretAtEnd(textEl);
             }
 
-            window.startBoxTextEditingGlobal = (b) => this.startEditing(b);
+            window.startNodeTextEditingGlobal = (n) => this.startEditing(n);
         }
 
-        stopEditing(boxEl = this.activeBox) {
-            if (!boxEl || !boxEl.classList.contains('is-editing')) return;
+        stopEditing(nodeEl = this.activeNode) {
+            if (!nodeEl || !nodeEl.classList.contains('is-editing')) return;
 
             if (this.activeMathTarget) {
                 this.deactivateMathBubble(true, 'none');
@@ -4656,8 +4656,8 @@
                 this.deactivateMarkerBubble(true);
             }
 
-            boxEl.classList.remove('is-editing');
-            const textEl = boxEl.querySelector('.box-text');
+            nodeEl.classList.remove('is-editing');
+            const textEl = nodeEl.querySelector('.node-text');
 
             let newText = '';
             if (textEl) {
@@ -4667,7 +4667,7 @@
 
             window.getSelection()?.removeAllRanges();
 
-            const item = this.store.elementsMap.get(boxEl.id);
+            const item = this.store.elementsMap.get(nodeEl.id);
             if (item) {
                 item.text = newText;
             }
@@ -4677,8 +4677,8 @@
                 this.textEditingInitialSnapshot = null;
             }
 
-            if (this.activeBox === boxEl) {
-                this.activeBox = null;
+            if (this.activeNode === nodeEl) {
+                this.activeNode = null;
             }
         }
     }
@@ -4691,11 +4691,11 @@
             this.store = store;
             this.selectionManager = selectionManager;
             this.textEditor = textEditor;
-            this.currentMode = null; // 'box' | null
+            this.currentMode = null; // 'node' | null
             this.interactionManager = null;
 
             this.cancelBtn = document.getElementById('add-mode-cancel-btn');
-            this.addBoxBtn = document.getElementById('add-box-btn');
+            this.addNodeBtn = document.getElementById('add-node-btn');
 
             this.init();
         }
@@ -4712,26 +4712,26 @@
                 });
             }
 
-            if (this.addBoxBtn) {
-                this.addBoxBtn.addEventListener('click', (e) => {
+            if (this.addNodeBtn) {
+                this.addNodeBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    this.setMode(this.currentMode === 'box' ? null : 'box');
+                    this.setMode(this.currentMode === 'node' ? null : 'node');
                 });
             }
         }
 
         setMode(mode) {
             this.currentMode = mode;
-            if (mode === 'box') {
+            if (mode === 'node') {
                 if (this.selectionManager) {
                     this.selectionManager.clear();
                 }
                 document.body.classList.add('add-mode-active');
-                this.addBoxBtn?.classList.add('active');
+                this.addNodeBtn?.classList.add('active');
             } else {
                 this.currentMode = null;
                 document.body.classList.remove('add-mode-active');
-                this.addBoxBtn?.classList.remove('active');
+                this.addNodeBtn?.classList.remove('active');
 
                 // 진행 중이던 그리기 프리뷰 정리
                 if (this.interactionManager) {
@@ -4745,8 +4745,8 @@
     // 8. 통합 인터랙션 관리자 (Interaction & Transform Manager)
     //    - 휠 클릭 이동(Pan)
     //    - 빈 공간 드래그 시 사각형 영역 선택(Marquee)
-    //    - 선택된 박스 드래그 다중 이동
-    //    - 박스 에지 리사이즈 핸들 드래그 크기 조절
+    //    - 선택된 노드 드래그 다중 이동
+    //    - 노드 리사이즈 핸들 드래그 크기 조절
     //    - 더블클릭 / Enter 텍스트 편집
     // =========================================================================
     class InteractionManager {
@@ -4807,7 +4807,7 @@
         }
 
         clearSnapHighlight() {
-            document.querySelectorAll('.box-anchor.is-snap-target').forEach(el => {
+            document.querySelectorAll('.node-anchor.is-snap-target').forEach(el => {
                 el.classList.remove('is-snap-target');
             });
         }
@@ -4815,8 +4815,8 @@
         updateSnapHighlight(snapTarget) {
             this.clearSnapHighlight();
             if (snapTarget) {
-                const boxEl = document.getElementById(snapTarget.nodeId);
-                const anchorEl = boxEl?.querySelector(`.box-anchor-${snapTarget.side}`);
+                const nodeEl = document.getElementById(snapTarget.nodeId);
+                const anchorEl = nodeEl?.querySelector(`.node-anchor-${snapTarget.side}`);
                 if (anchorEl) {
                     anchorEl.classList.add('is-snap-target');
                 }
@@ -4831,7 +4831,7 @@
 
             // 1. 8점 앵커 핸들 근처 직접 스냅 우선
             this.store.elementsMap.forEach(item => {
-                if (item.type !== 'box' || item.id === excludeNodeId) return;
+                if (item.type !== 'node' || item.id === excludeNodeId) return;
                 for (const side of ANCHOR_SIDES) {
                     const pt = this.store.getNodeAnchorPoint(item, side);
                     if (!pt) continue;
@@ -4847,13 +4847,13 @@
 
             // 2. 노드 영역 내부에 포인터가 있을 때 가장 가까운 8점 중 하나로 스냅
             for (const item of this.store.elementsMap.values()) {
-                if (item.type !== 'box' || item.id === excludeNodeId) continue;
-                const bLeft = item.left;
-                const bTop = item.top;
-                const bRight = bLeft + item.width;
-                const bBottom = bTop + item.height;
+                if (item.type !== 'node' || item.id === excludeNodeId) continue;
+                const nLeft = item.left;
+                const nTop = item.top;
+                const nRight = nLeft + item.width;
+                const nBottom = nTop + item.height;
 
-                if (gridX >= bLeft && gridX <= bRight && gridY >= bTop && gridY <= bBottom) {
+                if (gridX >= nLeft && gridX <= nRight && gridY >= nTop && gridY <= nBottom) {
                     let closest = null;
                     let closestDist = Infinity;
                     for (const side of ANCHOR_SIDES) {
@@ -4880,7 +4880,7 @@
             }
             this.clearSnapHighlight();
             document.body.classList.remove('is-connecting-edge');
-            if (data.sourceBox) data.sourceBox.classList.remove('is-edge-source');
+            if (data.sourceNode) data.sourceNode.classList.remove('is-edge-source');
             if (data.mode === 'create' && data.previewEl) {
                 data.previewEl.remove();
             } else if (data.mode === 'reconnect' && data.edgeItem) {
@@ -4942,13 +4942,13 @@
         }
 
         bindEvents() {
-            // 박스 더블클릭 -> 글쓰기(편집) 모드 진입 (수식 더블클릭 시 수식 수정 버블, 마커 더블클릭 시 기호 수정 버블 활성화)
+            // 노드 더블클릭 -> 글쓰기(편집) 모드 진입 (수식 더블클릭 시 수식 수정 버블, 마커 더블클릭 시 기호 수정 버블 활성화)
             window.addEventListener('dblclick', (e) => {
-                const box = e.target.closest('.box');
-                if (box) {
+                const node = e.target.closest('.node');
+                if (node) {
                     e.preventDefault();
-                    this.selectionManager.select(box);
-                    this.textEditor.startEditing(box, e.clientX, e.clientY);
+                    this.selectionManager.select(node);
+                    this.textEditor.startEditing(node, e.clientX, e.clientY);
 
                     const clickedMath = e.target.closest('.inline-math');
                     if (clickedMath) {
@@ -4972,17 +4972,17 @@
                     return;
                 }
 
-                // 텍스트 편집 중인 박스 내부에서 우클릭한 경우: 텍스트 컨텍스트 메뉴 (수식 추가, 서식)
-                const editingBox = e.target.closest('.box.is-editing');
-                if (editingBox) {
+                // 텍스트 편집 중인 노드 내부에서 우클릭한 경우: 텍스트 컨텍스트 메뉴 (수식 추가, 서식)
+                const editingNode = e.target.closest('.node.is-editing');
+                if (editingNode) {
                     e.preventDefault();
-                    const textEl = editingBox.querySelector('.box-text');
+                    const textEl = editingNode.querySelector('.node-text');
                     const sel = window.getSelection();
                     let hasSelection = false;
 
                     if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
                         const range = sel.getRangeAt(0);
-                        if (editingBox.contains(range.commonAncestorContainer)) {
+                        if (editingNode.contains(range.commonAncestorContainer)) {
                             hasSelection = true;
                             this.textEditor.savedSelectionRange = range.cloneRange();
                         }
@@ -5002,7 +5002,7 @@
 
                 e.preventDefault();
 
-                const clickedObject = e.target.closest('.box, .line');
+                const clickedObject = e.target.closest('.node, .edge');
                 if (clickedObject) {
                     // 개체 위에서 우클릭한 경우: 이미 선택된 개체가 아니면 해당 개체만 단일 선택
                     const isAlreadySelected = this.selectionManager.selectedElements.has(clickedObject);
@@ -5012,12 +5012,12 @@
                     // 이미 선택되어 있는 경우(단일 또는 다중)는 기존 선택 상태 유지
                     this.showContextMenu(e.clientX, e.clientY, 'object');
                 } else {
-                    // 빈 캔버스 위에서 우클릭한 경우 (박스 생성, 선 생성)
+                    // 빈 캔버스 위에서 우클릭한 경우 (노드 생성)
                     this.showContextMenu(e.clientX, e.clientY, 'canvas');
                 }
             });
 
-            // 컨텍스트 메뉴 클릭 동작 (박스 생성 / 선 생성 / 선택 개체 삭제 / 서식 적용 / 수식 추가)
+            // 컨텍스트 메뉴 클릭 동작 (노드 생성 / 선택 개체 삭제 / 서식 적용 / 수식 추가)
             if (this.contextMenuEl) {
                 // 포인터 다운 및 마우스 다운 시 캔버스 제스처로 전파 방지 및 텍스트 선택 해제 방지
                 this.contextMenuEl.addEventListener('pointerdown', (e) => {
@@ -5043,8 +5043,8 @@
                     const action = item.dataset.action;
 
                     if (action === 'undo') {
-                        if (this.textEditor && this.textEditor.activeBox) {
-                            const textEl = this.textEditor.activeBox.querySelector('.box-text');
+                        if (this.textEditor && this.textEditor.activeNode) {
+                            const textEl = this.textEditor.activeNode.querySelector('.node-text');
                             if (textEl) {
                                 textEl.focus();
                                 if (this.textEditor.savedSelectionRange) {
@@ -5058,8 +5058,8 @@
                             if (this.historyManager) this.historyManager.undo();
                         }
                     } else if (action === 'redo') {
-                        if (this.textEditor && this.textEditor.activeBox) {
-                            const textEl = this.textEditor.activeBox.querySelector('.box-text');
+                        if (this.textEditor && this.textEditor.activeNode) {
+                            const textEl = this.textEditor.activeNode.querySelector('.node-text');
                             if (textEl) {
                                 textEl.focus();
                                 if (this.textEditor.savedSelectionRange) {
@@ -5072,8 +5072,8 @@
                         } else {
                             if (this.historyManager) this.historyManager.redo();
                         }
-                    } else if (action === 'create-box') {
-                        this.addModeManager.setMode('box');
+                    } else if (action === 'create-node') {
+                        this.addModeManager.setMode('node');
                     } else if (action === 'delete-selected') {
                         this.selectionManager.deleteSelected(this.store, this.historyManager);
                     } else if (action === 'export-json') {
@@ -5117,7 +5117,7 @@
                 this.contextMenuEl.addEventListener('pointerup', handleAction);
             }
 
-            // 포인터 다운: 휠 패닝, 에지 리사이즈, 개체 이동, 영역 선택(Marquee)
+            // 포인터 다운: 휠 패닝, 리사이즈, 개체 이동, 영역 선택(Marquee)
             document.addEventListener('pointerdown', (e) => {
                 // 컨텍스트 메뉴, 모달, 상태 뱃지, 또는 생성 취소 버튼 클릭 시 캔버스 동작 일체 차단
                 if (e.target.closest('#canvas-context-menu, #add-mode-cancel-btn, #cloud-settings-modal, #cloud-status-indicator')) {
@@ -5179,7 +5179,7 @@
 
                 // 터치 롱프레스 감지 (터치 디바이스 우클릭 대안, 500ms 유지 시 햅틱 및 메뉴 호출)
                 if (e.pointerType === 'touch' && e.button === 0) {
-                    const targetObject = e.target.closest('.box, .line');
+                    const targetObject = e.target.closest('.node, .edge');
                     this.touchStartPos = { x: e.clientX, y: e.clientY };
                     if (this.longPressTimer) clearTimeout(this.longPressTimer);
                     this.longPressTimer = setTimeout(() => {
@@ -5216,27 +5216,27 @@
                     this.textEditor.deactivateGraphBubble(true, 'none');
                 }
 
-                // 편집 중인 박스 바깥 클릭 시 편집 모드 커밋 및 종료 (수식 버블, 그래프 버블, 기호 버블 또는 컨텍스트 메뉴 클릭 시 유지)
-                if (this.textEditor.activeBox && !this.textEditor.activeBox.contains(e.target) && !e.target.closest('#math-mini-code-bubble, #graph-mini-code-bubble, #marker-mini-bubble, #canvas-context-menu')) {
-                    this.textEditor.stopEditing(this.textEditor.activeBox);
+                // 편집 중인 노드 바깥 클릭 시 편집 모드 커밋 및 종료 (수식 버블, 그래프 버블, 기호 버블 또는 컨텍스트 메뉴 클릭 시 유지)
+                if (this.textEditor.activeNode && !this.textEditor.activeNode.contains(e.target) && !e.target.closest('#math-mini-code-bubble, #graph-mini-code-bubble, #marker-mini-bubble, #canvas-context-menu')) {
+                    this.textEditor.stopEditing(this.textEditor.activeNode);
                 }
 
                 // 상단 메뉴바 클릭 시 캔버스 동작 차단
                 if (e.target.closest('#menu-bar')) return;
 
-                // 텍스트 편집 중인 박스 내부 클릭 시: 커서 유지 및 빈 영역 클릭 시 포커스 보장
-                const editingBox = e.target.closest('.box.is-editing');
-                if (editingBox) {
-                    const textEl = editingBox.querySelector('.box-text');
+                // 텍스트 편집 중인 노드 내부 클릭 시: 커서 유지 및 빈 영역 클릭 시 포커스 보장
+                const editingNode = e.target.closest('.node.is-editing');
+                if (editingNode) {
+                    const textEl = editingNode.querySelector('.node-text');
                     if (textEl && (!textEl.contains(e.target) || e.target === textEl)) {
-                        // textEl 바깥의 박스 빈 공간 또는 textEl 내부의 빈 여백 클릭 시 포커스 유지 및 끝으로 커서 이동
+                        // textEl 바깥의 노드 빈 공간 또는 textEl 내부의 빈 여백 클릭 시 포커스 유지 및 끝으로 커서 이동
                         e.preventDefault();
                         this.textEditor.placeCaretAtEnd(textEl);
                     }
                     return;
                 }
 
-                // 추가 모드 상태일 때: 마우스 좌클릭으로 박스 또는 선 드래그 생성 시작
+                // 추가 모드 상태일 때: 마우스 좌클릭으로 노드 드래그 생성 시작
                 if (this.addModeManager.currentMode && e.button === 0) {
                     if (e.target.closest('#add-mode-cancel-btn')) return;
 
@@ -5249,14 +5249,14 @@
 
                     if (this.historyManager) this.historyManager.recordActionStart();
 
-                    if (this.addModeManager.currentMode === 'box') {
-                        const boxDiv = this.store.createBoxPreview(startCellX, startCellY);
+                    if (this.addModeManager.currentMode === 'node') {
+                        const nodeDiv = this.store.createNodePreview(startCellX, startCellY);
                         this.drawInfo = {
-                            type: 'box',
+                            type: 'node',
                             pointerId: e.pointerId,
                             startCellX,
                             startCellY,
-                            element: boxDiv
+                            element: nodeDiv
                         };
                         try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
                         this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, 'W: 1em, H: 1em', 0);
@@ -5265,13 +5265,13 @@
                 }
 
                 // 2-A. 노드 8점 앵커 핸들 클릭 -> 새 Edge 연결 드래그 시작
-                const anchorHandle = e.target.closest('.box-anchor');
+                const anchorHandle = e.target.closest('.node-anchor');
                 if (anchorHandle && e.button === 0) {
-                    const box = anchorHandle.closest('.box');
-                    const fromItem = box ? this.store.elementsMap.get(box.id) : null;
+                    const node = anchorHandle.closest('.node');
+                    const fromItem = node ? this.store.elementsMap.get(node.id) : null;
                     const fromSide = anchorHandle.dataset.side;
                     const startPt = this.store.getNodeAnchorPoint(fromItem, fromSide);
-                    if (box && fromItem && startPt) {
+                    if (node && fromItem && startPt) {
                         e.stopPropagation();
                         e.preventDefault();
 
@@ -5279,16 +5279,16 @@
 
                         const previewEl = this.store.createEdgePreview(startPt, fromSide);
                         document.body.classList.add('is-connecting-edge');
-                        box.classList.add('is-edge-source');
+                        node.classList.add('is-edge-source');
 
                         this.edgeConnectData = {
                             mode: 'create',
                             pointerId: e.pointerId,
-                            fromNode: box.id,
+                            fromNode: node.id,
                             fromSide,
                             startPt,
                             previewEl,
-                            sourceBox: box,
+                            sourceNode: node,
                             snapTarget: null
                         };
                         try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
@@ -5297,16 +5297,16 @@
                 }
 
                 // 2-B. Edge 끝점 핸들 클릭 (단일 선택된 Edge) -> 다른 노드/변으로 재연결
-                const linePoint = e.target.closest('.line-point');
-                if (linePoint && e.button === 0) {
-                    const edgeEl = linePoint.closest('.line');
+                const edgePoint = e.target.closest('.edge-point');
+                if (edgePoint && e.button === 0) {
+                    const edgeEl = edgePoint.closest('.edge');
                     if (edgeEl && this.selectionManager.selectedElements.size === 1) {
                         const edgeItem = this.store.elementsMap.get(edgeEl.id);
                         if (edgeItem && edgeItem.type === 'edge') {
                             e.stopPropagation();
                             e.preventDefault();
 
-                            const movingEnd = linePoint.dataset.point; // 'start' | 'end'
+                            const movingEnd = edgePoint.dataset.point; // 'start' | 'end'
                             const fixedNode = movingEnd === 'start' ? edgeItem.toNode : edgeItem.fromNode;
                             const fixedSide = movingEnd === 'start' ? edgeItem.toSide : edgeItem.fromSide;
                             const fixedItem = this.store.elementsMap.get(fixedNode);
@@ -5326,7 +5326,7 @@
                                     fixedNode,
                                     fixedSide,
                                     fixedPt,
-                                    sourceBox: fixedItem.element,
+                                    sourceNode: fixedItem.element,
                                     snapTarget: null
                                 };
                                 try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
@@ -5336,27 +5336,27 @@
                     }
                 }
 
-                // 2-C. 박스 에지 리사이즈 핸들 클릭 (단일 선택된 박스)
-                const edgeHandle = e.target.closest('.box-edge');
-                if (edgeHandle && e.button === 0) {
-                    const box = edgeHandle.closest('.box');
-                    if (box && this.selectionManager.selectedElements.size === 1) {
+                // 2-C. 노드 리사이즈 핸들 클릭 (단일 선택된 노드)
+                const resizeHandle = e.target.closest('.node-resize');
+                if (resizeHandle && e.button === 0) {
+                    const node = resizeHandle.closest('.node');
+                    if (node && this.selectionManager.selectedElements.size === 1) {
                         e.stopPropagation();
                         e.preventDefault();
-                        const edge = edgeHandle.dataset.edge;
+                        const side = resizeHandle.dataset.resizeSide;
 
                         if (this.historyManager) this.historyManager.recordActionStart();
 
                         this.resizeData = {
-                            type: 'box-edge',
-                            box,
-                            edge,
+                            type: 'node-resize',
+                            node,
+                            side,
                             startClientX: e.clientX,
                             startClientY: e.clientY,
-                            startLeft: parseFloat(box.dataset.left) || 0,
-                            startTop: parseFloat(box.dataset.top) || 0,
-                            startWidth: parseFloat(box.dataset.width) || 1,
-                            startHeight: parseFloat(box.dataset.height) || 1,
+                            startLeft: parseFloat(node.dataset.left) || 0,
+                            startTop: parseFloat(node.dataset.top) || 0,
+                            startWidth: parseFloat(node.dataset.width) || 1,
+                            startHeight: parseFloat(node.dataset.height) || 1,
                             pointerId: e.pointerId,
                             isDragging: false
                         };
@@ -5365,8 +5365,8 @@
                     }
                 }
 
-                // 3. 개체 (Box / Edge) 클릭: 선택 및 Box 다중 이동 드래그 준비
-                const clickedObject = e.target.closest('.box, .line');
+                // 3. 개체 (Node / Edge) 클릭: 선택 및 Node 다중 이동 드래그 준비
+                const clickedObject = e.target.closest('.node, .edge');
                 if (clickedObject && e.button === 0) {
                     const isAlreadySelected = this.selectionManager.selectedElements.has(clickedObject);
 
@@ -5379,13 +5379,13 @@
                         }
                     }
 
-                    // 이동 대상 Box 목록 및 음수 좌표 이동 제한 계산 (Edge는 노드에 종속되므로 직접 드래그 이동 제외)
+                    // 이동 대상 Node 목록 및 음수 좌표 이동 제한 계산 (Edge는 노드에 종속되므로 직접 드래그 이동 제외)
                     let minAllowedDeltaX = -Infinity;
                     let minAllowedDeltaY = -Infinity;
                     const items = [];
 
                     this.selectionManager.selectedElements.forEach(el => {
-                        if (!el.classList.contains('box')) return;
+                        if (!el.classList.contains('node')) return;
                         const left = parseFloat(el.dataset.left) || 0;
                         const top = parseFloat(el.dataset.top) || 0;
                         const width = parseFloat(el.dataset.width) || 0;
@@ -5397,7 +5397,7 @@
                         items.push({
                             el,
                             id: el.id,
-                            type: 'box',
+                            type: 'node',
                             initialLeft: left,
                             initialTop: top,
                             width,
@@ -5405,12 +5405,12 @@
                         });
                     });
 
-                    // Box 이동 시 연결된 Edge 목록 추적
+                    // Node 이동 시 연결된 Edge 목록 추적
                     const connectedEdges = [];
                     if (items.length > 0) {
-                        const movingBoxIds = new Set(items.map(it => it.id));
+                        const movingNodeIds = new Set(items.map(it => it.id));
                         this.store.elementsMap.forEach(item => {
-                            if (item.type === 'edge' && (movingBoxIds.has(item.fromNode) || movingBoxIds.has(item.toNode))) {
+                            if (item.type === 'edge' && (movingNodeIds.has(item.fromNode) || movingNodeIds.has(item.toNode))) {
                                 connectedEdges.push(item);
                             }
                         });
@@ -5493,14 +5493,14 @@
                     }
                 }
 
-                // 0. 박스 또는 선 드래그 생성 중
+                // 0. 노드 드래그 생성 중
                 if (this.drawInfo && this.drawInfo.pointerId === e.pointerId) {
                     const canvasX = (e.clientX - this.viewport.panX) / this.viewport.scale;
                     const canvasY = (e.clientY - this.viewport.panY) / this.viewport.scale;
                     const currCellX = Math.floor(canvasX / this.viewport.cellSize);
                     const currCellY = Math.floor(canvasY / this.viewport.cellSize);
 
-                    if (this.drawInfo.type === 'box') {
+                    if (this.drawInfo.type === 'node') {
                         const safeCurrX = Math.max(0, currCellX);
                         const safeCurrY = Math.max(0, currCellY);
 
@@ -5561,12 +5561,12 @@
                     return;
                 }
 
-                // B. 박스 에지 리사이즈 드래그 중
+                // B. 노드 리사이즈 드래그 중
                 if (this.resizeData && this.resizeData.pointerId === e.pointerId) {
                     if (!this.resizeData.isDragging) {
                         if (Math.hypot(e.clientX - this.resizeData.startClientX, e.clientY - this.resizeData.startClientY) > 2) {
                             this.resizeData.isDragging = true;
-                            if (this.resizeData.edge === 'top' || this.resizeData.edge === 'bottom') {
+                            if (this.resizeData.side === 'top' || this.resizeData.side === 'bottom') {
                                 document.body.classList.add('is-resizing-ns');
                             } else {
                                 document.body.classList.add('is-resizing-ew');
@@ -5581,35 +5581,35 @@
                         const deltaX = Math.round(dxPx / (this.viewport.scale * this.viewport.cellSize));
                         const deltaY = Math.round(dyPx / (this.viewport.scale * this.viewport.cellSize));
 
-                        const { box, edge, startLeft, startTop, startWidth, startHeight } = this.resizeData;
+                        const { node, side, startLeft, startTop, startWidth, startHeight } = this.resizeData;
                         let newL = startLeft;
                         let newT = startTop;
                         let newW = startWidth;
                         let newH = startHeight;
 
-                        if (edge === 'right') {
+                        if (side === 'right') {
                             newW = Math.max(1, startWidth + deltaX);
-                        } else if (edge === 'bottom') {
+                        } else if (side === 'bottom') {
                             newH = Math.max(1, startHeight + deltaY);
-                        } else if (edge === 'left') {
+                        } else if (side === 'left') {
                             newL = Math.max(0, Math.min(startLeft + startWidth - 1, startLeft + deltaX));
                             newW = startLeft + startWidth - newL;
-                        } else if (edge === 'top') {
+                        } else if (side === 'top') {
                             newT = Math.max(0, Math.min(startTop + startHeight - 1, startTop + deltaY));
                             newH = startTop + startHeight - newT;
                         }
 
-                        box.dataset.left = newL;
-                        box.dataset.top = newT;
-                        box.dataset.width = newW;
-                        box.dataset.height = newH;
+                        node.dataset.left = newL;
+                        node.dataset.top = newT;
+                        node.dataset.width = newW;
+                        node.dataset.height = newH;
 
-                        box.style.left = `${newL}em`;
-                        box.style.top = `${newT}em`;
-                        box.style.width = `${newW}em`;
-                        box.style.height = `${newH}em`;
+                        node.style.left = `${newL}em`;
+                        node.style.top = `${newT}em`;
+                        node.style.width = `${newW}em`;
+                        node.style.height = `${newH}em`;
 
-                        const item = this.store.elementsMap.get(box.id);
+                        const item = this.store.elementsMap.get(node.id);
                         if (item) {
                             item.left = newL;
                             item.top = newT;
@@ -5617,14 +5617,14 @@
                             item.height = newH;
                         }
 
-                        this.store.updateEdgesForNode(box.id);
+                        this.store.updateEdgesForNode(node.id);
                         this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `W: ${newW}em, H: ${newH}em`, 0);
                         this.viewport.ensureGridSize(newL + newW, newT + newH);
                         return;
                     }
                 }
 
-                // C. 선택된 Box 다중 이동 드래그 중
+                // C. 선택된 Node 다중 이동 드래그 중
                 if (this.moveData && this.moveData.pointerId === e.pointerId) {
                     if (this.moveData.items.length === 0) return;
                     if (!this.moveData.isDragging) {
@@ -5673,7 +5673,7 @@
                             if (bottom > maxOverallBottom) maxOverallBottom = bottom;
                         });
 
-                        // Box 이동에 따라 연결된 Edge 위치 갱신
+                        // Node 이동에 따라 연결된 Edge 위치 갱신
                         if (this.moveData.connectedEdges && this.moveData.connectedEdges.length > 0) {
                             this.moveData.connectedEdges.forEach(edgeItem => {
                                 this.store.updateEdgeVisual(edgeItem);
@@ -5715,7 +5715,7 @@
 
             // 포인터 업: 동작 완료 처리
             const endAction = (e) => {
-                // 0. 박스 또는 선 드래그 생성 완료 처리
+                // 0. 노드 드래그 생성 완료 처리
                 if (this.drawInfo && this.drawInfo.pointerId === e.pointerId) {
                     try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
                     this.viewport.hideTooltip();
@@ -5732,13 +5732,13 @@
                     }
 
                     if (createdElement) {
-                        if (drawType === 'box') {
+                        if (drawType === 'node') {
                             const left = parseInt(createdElement.dataset.left) || 0;
                             const top = parseInt(createdElement.dataset.top) || 0;
                             const width = parseInt(createdElement.dataset.width) || 1;
                             const height = parseInt(createdElement.dataset.height) || 1;
 
-                            this.store.registerBoxElement(createdElement, left, top, width, height, '');
+                            this.store.registerNodeElement(createdElement, left, top, width, height, '');
                             this.selectionManager.select(createdElement);
                             if (this.historyManager) this.historyManager.commitAction();
                             this.textEditor.startEditing(createdElement);
@@ -5758,7 +5758,7 @@
                     try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
                     this.clearSnapHighlight();
                     document.body.classList.remove('is-connecting-edge');
-                    if (data.sourceBox) data.sourceBox.classList.remove('is-edge-source');
+                    if (data.sourceNode) data.sourceNode.classList.remove('is-edge-source');
 
                     if (data.mode === 'create') {
                         if (data.previewEl) data.previewEl.remove();
@@ -5809,10 +5809,10 @@
                     this.viewport.isPanning = false;
                     document.body.classList.remove('is-panning');
                     try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
-                    this.store.queueRenderVisibleBoxes(50);
+                    this.store.queueRenderVisibleNodes(50);
                 }
 
-                // B. 에지/선 끝점 리사이즈 종료
+                // B. 노드 리사이즈 종료
                 if (this.resizeData && this.resizeData.pointerId === e.pointerId) {
                     try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
                     document.body.classList.remove('is-resizing-ns', 'is-resizing-ew');
@@ -5839,8 +5839,8 @@
                             this.selectionManager.select(this.moveData.clickedObject, true);
                         } else if (!this.moveData.isShift && this.selectionManager.selectedElements.size > 1) {
                             this.selectionManager.select(this.moveData.clickedObject, false);
-                        } else if (!this.moveData.isShift && this.moveData.isAlreadySelected && this.moveData.clickedObject.classList.contains('box')) {
-                            // 이미 선택된 상태의 박스를 단순 클릭 -> 텍스트 편집 모드 진입 및 클릭 위치에 커서 배치
+                        } else if (!this.moveData.isShift && this.moveData.isAlreadySelected && this.moveData.clickedObject.classList.contains('node')) {
+                            // 이미 선택된 상태의 노드를 단순 클릭 -> 텍스트 편집 모드 진입 및 클릭 위치에 커서 배치
                             this.textEditor.startEditing(this.moveData.clickedObject, e.clientX, e.clientY);
                         }
                     }
@@ -5848,7 +5848,7 @@
                     this.moveData = null;
                 }
 
-                // D. 영역 선택(Marquee) 종료 및 박스 접촉 개체 판정
+                // D. 영역 선택(Marquee) 종료 및 노드 접촉 개체 판정
                 if (this.marqueeData && this.marqueeData.pointerId === e.pointerId) {
                     try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
 
@@ -5862,8 +5862,8 @@
                         // 드롭 영역과 접촉/교차하는 모든 개체 선택
                         const newSelection = new Set(this.marqueeData.isShift ? this.marqueeData.initialSelection : []);
                         this.store.elementsMap.forEach(item => {
-                            if (item.type === 'box') {
-                                if (isBoxItemIntersecting(item, mLeft, mTop, mRight, mBottom)) {
+                            if (item.type === 'node') {
+                                if (isNodeItemIntersecting(item, mLeft, mTop, mRight, mBottom)) {
                                     newSelection.add(item.element);
                                 }
                             } else if (item.type === 'edge') {
@@ -5889,7 +5889,7 @@
                     this.activeTouches.delete(e.pointerId);
                     if (this.activeTouches.size < 2) {
                         if (this.touchStartData) {
-                            this.store.queueRenderVisibleBoxes(50);
+                            this.store.queueRenderVisibleNodes(50);
                         }
                         this.touchStartData = null;
                     }
@@ -5904,14 +5904,14 @@
             document.addEventListener('pointerup', endAction);
             document.addEventListener('pointercancel', endAction);
 
-            // 마우스 휠 줌/스크롤 시 뷰포트 영역 내 미렌더링 박스 지연 렌더링
+            // 마우스 휠 줌/스크롤 시 뷰포트 영역 내 미렌더링 노드 지연 렌더링
             window.addEventListener('wheel', () => {
-                this.store.queueRenderVisibleBoxes(120);
+                this.store.queueRenderVisibleNodes(120);
             }, { passive: true });
 
             // 단축키 핸들러
             window.addEventListener('keydown', (e) => {
-                const isEditing = Boolean(this.textEditor.activeBox);
+                const isEditing = Boolean(this.textEditor.activeNode);
 
                 if (isEditing) {
                     if (e.key === 'Escape') {
@@ -5983,13 +5983,13 @@
                     return;
                 }
 
-                // Enter: 선택된 단일 박스 글쓰기(편집) 모드 진입
+                // Enter: 선택된 단일 노드 글쓰기(편집) 모드 진입
                 if (e.key === 'Enter') {
                     if (this.selectionManager.selectedElements.size === 1) {
-                        const [selectedBox] = this.selectionManager.selectedElements;
-                        if (selectedBox && selectedBox.classList.contains('box')) {
+                        const [selectedNode] = this.selectionManager.selectedElements;
+                        if (selectedNode && selectedNode.classList.contains('node')) {
                             e.preventDefault();
-                            this.textEditor.startEditing(selectedBox);
+                            this.textEditor.startEditing(selectedNode);
                         }
                     }
                     return;
@@ -6093,27 +6093,27 @@
                 edges: []
             };
 
-            const boxes = [];
+            const nodes = [];
             const edges = [];
 
             this.store.elementsMap.forEach(item => {
-                if (item.type === 'box') boxes.push(item);
+                if (item.type === 'node') nodes.push(item);
                 else if (item.type === 'edge') edges.push(item);
             });
 
             // 위쪽 -> 왼쪽 순서로 정렬하여 일관성 유지
-            boxes.sort((a, b) => (a.top - b.top) || (a.left - b.left));
+            nodes.sort((a, b) => (a.top - b.top) || (a.left - b.left));
             edges.sort((a, b) => a.id.localeCompare(b.id));
 
-            boxes.forEach(box => {
+            nodes.forEach(node => {
                 data.nodes.push({
-                    id: box.id,
+                    id: node.id,
                     type: 'text',
-                    x: box.left,
-                    y: box.top,
-                    width: box.width,
-                    height: box.height,
-                    text: box.text || ''
+                    x: node.left,
+                    y: node.top,
+                    width: node.width,
+                    height: node.height,
+                    text: node.text || ''
                 });
             });
 
@@ -6146,25 +6146,25 @@
                 if (node.text === undefined && node.contents === undefined) return;
                 const x = parseInt(node.x ?? node.left) || 0;
                 const y = parseInt(node.y ?? node.top) || 0;
-                const width = parseInt(node.width) || CONFIG.DEFAULT_BOX_WIDTH_EM;
-                const height = parseInt(node.height) || CONFIG.DEFAULT_BOX_HEIGHT_EM;
+                const width = parseInt(node.width) || CONFIG.DEFAULT_NODE_WIDTH_EM;
+                const height = parseInt(node.height) || CONFIG.DEFAULT_NODE_HEIGHT_EM;
                 const text = (node.text ?? node.contents ?? '').replace(/&nbsp;/g, ' ').replace(/\u00a0/g, ' ');
-                this.store.createBoxElement(node.id, x, y, width, height, text, true);
+                this.store.createNodeElement(node.id, x, y, width, height, text, true);
             });
 
             const rawEdges = Array.isArray(data.edges) ? data.edges : [];
             rawEdges.forEach(edge => {
                 const fromItem = this.store.elementsMap.get(edge.fromNode);
                 const toItem = this.store.elementsMap.get(edge.toNode);
-                if (fromItem && fromItem.type === 'box' &&
-                    toItem && toItem.type === 'box' &&
+                if (fromItem && fromItem.type === 'node' &&
+                    toItem && toItem.type === 'node' &&
                     VALID_EDGE_SIDES.has(edge.fromSide) && VALID_EDGE_SIDES.has(edge.toSide)) {
                     this.store.createEdgeElement(edge.id, edge.fromNode, edge.fromSide, edge.toNode, edge.toSide);
                 }
             });
 
-            // 현재 화면 중심 영역에 있는 박스들 우선 렌더링
-            this.store.renderVisibleBoxes();
+            // 현재 화면 중심 영역에 있는 노드들 우선 렌더링
+            this.store.renderVisibleNodes();
 
             // 초기 로드 시점의 데이터 스냅샷 저장 및 dirty 플래그 초기화
             this.lastSavedJson = JSON.stringify(this.getSerializedData());
@@ -6523,7 +6523,7 @@
         // 1. 뷰포트 & 그리드
         const viewport = new ViewportManager(gridEl, tooltipEl);
 
-        // 2. 요소 저장소 (Box / Line)
+        // 2. 요소 저장소 (Node / Edge)
         const store = new ElementStore(gridEl, viewport);
 
         // 3. 선택 관리자
@@ -6540,7 +6540,7 @@
         const textEditor = new TextEditorManager(store, selectionManager, historyManager);
         store.textEditor = textEditor;
 
-        // 7. 생성 모드 관리자 (Box / Line 추가)
+        // 7. 생성 모드 관리자 (Node / Edge 추가)
         const addModeManager = new AddModeManager(store, selectionManager, textEditor);
 
         // 8. 인터랙션 & 변형 관리자

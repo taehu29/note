@@ -22,7 +22,7 @@
             --color-a: #C0C0C0;
             --color-b: #BCBCBC;
             --color-c: #B0B0B0;
-            --color-d: #808080;
+            --color-d: #A0A0A0;
             --color-e: #404040;
             --color-z: #000000;
         }
@@ -75,44 +75,45 @@
             cursor: zoom-in !important;
         }
 
-        /* box 컴포넌트 스타일 */
-        .box {
+        /* node 컴포넌트 스타일 */
+        .node {
             position: absolute;
             box-sizing: border-box;
+            border: 0.125em solid var(--color-d);
             z-index: 1;
         }
 
-        .box::before {
+        .node::before {
             content: "";
             position: absolute;
             inset: 0;
-            background-color: var(--color-a);
+            background-color: var(--color-b);
             opacity: 0.8;
             pointer-events: none;
             z-index: 0;
         }
 
-        .box-contents {
+        .node-contents {
             position: absolute;
             inset: 0;
             z-index: 2;
             display: flex;
             flex-direction: column;
-            padding: 0.2em 0.25em;
+            padding: 0.375em;
             box-sizing: border-box;
             overflow: hidden;
             pointer-events: auto;
         }
 
-        .box.is-editing .box-contents {
+        .node.is-editing .node-contents {
             overflow: visible;
             bottom: auto;
             min-height: 100%;
-            background-color: color-mix(in srgb, var(--color-a) 80%, transparent);
+            background-color: color-mix(in srgb, var(--color-b) 80%, transparent);
             cursor: text;
         }
 
-        .box-text {
+        .node-text {
             width: 100%;
             display: block;
             text-align: left;
@@ -131,7 +132,7 @@
             min-height: 100%;
         }
 
-        .box-text p {
+        .node-text p {
             margin: 0;
             padding: 0;
             min-height: 1.5em;
@@ -141,11 +142,11 @@
             box-sizing: border-box;
         }
 
-        .box.selected .box-text {
+        .node.selected .node-text {
             cursor: move;
         }
 
-        .box.is-editing .box-text {
+        .node.is-editing .node-text {
             user-select: text !important;
             -webkit-user-select: text !important;
             cursor: text !important;
@@ -154,35 +155,35 @@
             font-family: inherit;
         }
 
-        .box-text b,
-        .box-text strong {
+        .node-text b,
+        .node-text strong {
             font-weight: 700;
         }
 
-        .box-text i,
-        .box-text em {
+        .node-text i,
+        .node-text em {
             font-style: italic;
         }
 
-        .box-text u {
+        .node-text u {
             text-decoration: underline;
         }
 
-        /* line(edge) 컴포넌트 스타일 - 직교 SVG 경로 */
-        .line {
+        /* edge 컴포넌트 스타일 - 직교 SVG 경로 */
+        .edge {
             position: absolute;
-            --line-thickness: 0.75em;
-            --line-color: var(--color-d);
+            --edge-thickness: 0.75em;
+            --edge-color: var(--color-d);
             z-index: 0;
             pointer-events: none;
         }
 
-        .line.is-preview {
+        .edge.is-preview {
             opacity: 0.75;
             z-index: 20;
         }
 
-        .line-svg {
+        .edge-svg {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -192,9 +193,9 @@
             pointer-events: none;
         }
 
-        .line-path {
+        .edge-path {
             fill: none;
-            stroke: var(--line-color);
+            stroke: var(--edge-color);
             stroke-width: 0.75;
             stroke-linecap: round;
             stroke-linejoin: round;
@@ -202,11 +203,11 @@
             cursor: pointer;
         }
 
-        .line.is-preview .line-path {
+        .edge.is-preview .edge-path {
             pointer-events: none;
         }
 
-        .line-select-outline {
+        .edge-select-outline {
             fill: none;
             stroke: var(--color-e);
             stroke-width: 1.05;
@@ -218,42 +219,42 @@
         }
 
         /* selected 상태 스타일 */
-        .box.selected {
+        .node.selected {
             outline: 3px dashed var(--color-e);
             z-index: 6;
             cursor: move;
         }
 
-        .box.is-editing {
+        .node.is-editing {
             cursor: default !important;
             z-index: 50 !important;
-            /* 편집 중인 박스가 다른 모든 도형 위로 올라오도록 보장 */
+            /* 편집 중인 노드가 다른 모든 도형 위로 올라오도록 보장 */
         }
 
-        .box.is-editing .box-edge {
+        .node.is-editing .node-resize {
             display: none !important;
         }
 
-        .line.selected {
+        .edge.selected {
             z-index: 5;
         }
 
-        .line.selected .line-select-outline {
+        .edge.selected .edge-select-outline {
             opacity: 1;
         }
 
-        /* box 에지 리사이즈 핸들 (단일 선택 시에만 활성화) */
-        .box-edge {
+        /* node 리사이즈 핸들 (단일 선택 시에만 활성화) */
+        .node-resize {
             position: absolute;
             z-index: 10;
             display: none;
         }
 
-        body.single-selected .box.selected .box-edge {
+        body.single-selected .node.selected .node-resize {
             display: block;
         }
 
-        .box-edge-top {
+        .node-resize-top {
             top: -0.35em;
             left: 0;
             right: 0;
@@ -261,7 +262,7 @@
             cursor: ns-resize;
         }
 
-        .box-edge-bottom {
+        .node-resize-bottom {
             bottom: -0.35em;
             left: 0;
             right: 0;
@@ -269,7 +270,7 @@
             cursor: ns-resize;
         }
 
-        .box-edge-left {
+        .node-resize-left {
             top: 0;
             bottom: 0;
             left: -0.35em;
@@ -277,7 +278,7 @@
             cursor: ew-resize;
         }
 
-        .box-edge-right {
+        .node-resize-right {
             top: 0;
             bottom: 0;
             right: -0.35em;
@@ -285,8 +286,8 @@
             cursor: ew-resize;
         }
 
-        /* box 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치) */
-        .box-anchor {
+        /* node 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치) */
+        .node-anchor {
             position: absolute;
             width: 0.75em;
             height: 0.75em;
@@ -302,51 +303,51 @@
             transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
         }
 
-        .box:hover > .box-anchor,
-        .box.selected > .box-anchor,
-        body.is-connecting-edge .box:not(.is-edge-source) > .box-anchor {
+        .node:hover > .node-anchor,
+        .node.selected > .node-anchor,
+        body.is-connecting-edge .node:not(.is-edge-source) > .node-anchor {
             opacity: 1;
             pointer-events: auto;
         }
 
-        .box-anchor:hover {
+        .node-anchor:hover {
             opacity: 1;
             pointer-events: auto;
             transform: translate(-50%, -50%) scale(1.25);
             background-color: var(--color-e);
         }
 
-        .box-anchor.is-snap-target {
+        .node-anchor.is-snap-target {
             opacity: 1 !important;
             transform: translate(-50%, -50%) scale(1.4);
             background-color: var(--color-z);
             border-color: var(--color-z);
         }
 
-        .box.is-editing > .box-anchor,
-        body.is-moving-objects .box-anchor,
-        body.is-resizing-ns .box-anchor,
-        body.is-resizing-ew .box-anchor,
-        body.add-mode-active .box-anchor {
+        .node.is-editing > .node-anchor,
+        body.is-moving-objects .node-anchor,
+        body.is-resizing-ns .node-anchor,
+        body.is-resizing-ew .node-anchor,
+        body.add-mode-active .node-anchor {
             display: none !important;
         }
 
-        .box-anchor-top-left { top: 0; left: min(1em, 50%); }
-        .box-anchor-top-right { top: 0; left: calc(100% - min(1em, 50%)); }
-        .box-anchor-right-top { top: min(1em, 50%); left: 100%; }
-        .box-anchor-right-bottom { top: calc(100% - min(1em, 50%)); left: 100%; }
-        .box-anchor-bottom-left { top: 100%; left: min(1em, 50%); }
-        .box-anchor-bottom-right { top: 100%; left: calc(100% - min(1em, 50%)); }
-        .box-anchor-left-top { top: min(1em, 50%); left: 0; }
-        .box-anchor-left-bottom { top: calc(100% - min(1em, 50%)); left: 0; }
+        .node-anchor-top-left { top: 0; left: min(1em, 50%); }
+        .node-anchor-top-right { top: 0; left: calc(100% - min(1em, 50%)); }
+        .node-anchor-right-top { top: min(1em, 50%); left: 100%; }
+        .node-anchor-right-bottom { top: calc(100% - min(1em, 50%)); left: 100%; }
+        .node-anchor-bottom-left { top: 100%; left: min(1em, 50%); }
+        .node-anchor-bottom-right { top: 100%; left: calc(100% - min(1em, 50%)); }
+        .node-anchor-left-top { top: min(1em, 50%); left: 0; }
+        .node-anchor-left-bottom { top: calc(100% - min(1em, 50%)); left: 0; }
 
         body.is-connecting-edge,
         body.is-connecting-edge * {
             cursor: crosshair !important;
         }
 
-        /* line 끝점 재연결 핸들 (단일 선택 시 표시) */
-        .line-point {
+        /* edge 끝점 재연결 핸들 (단일 선택 시 표시) */
+        .edge-point {
             position: absolute;
             width: 0.75em;
             height: 0.75em;
@@ -362,11 +363,11 @@
             transition: transform 0.12s ease, background-color 0.12s ease;
         }
 
-        body.single-selected .line.selected .line-point {
+        body.single-selected .edge.selected .edge-point {
             display: block;
         }
 
-        .line-point:hover {
+        .edge-point:hover {
             transform: translate(-50%, -50%) scale(1.25);
             background-color: var(--color-e);
         }
@@ -472,7 +473,7 @@
             cursor: default;
         }
 
-        /* 추가 모드 커서 (박스/선 추가) */
+        /* 추가 모드 커서 (노드 추가) */
         body.add-mode-active,
         body.add-mode-active * {
             cursor: copy !important;
@@ -923,18 +924,18 @@
             top: 0.2em;
         }
 
-        /* 텍스트 편집 모드(.box.is-editing)일 때만 수식 hover 및 포인터 커서 활성화 */
-        .box.is-editing .inline-math {
+        /* 텍스트 편집 모드(.node.is-editing)일 때만 수식 hover 및 포인터 커서 활성화 */
+        .node.is-editing .inline-math {
             cursor: pointer;
         }
 
-        .box.is-editing .inline-math:hover {
+        .node.is-editing .inline-math:hover {
             outline: 1px dashed var(--color-d);
             background-color: rgba(0, 0, 0, 0.05);
             border-radius: 2px;
         }
 
-        .box.is-editing .inline-math.is-active {
+        .node.is-editing .inline-math.is-active {
             outline: 1px solid var(--color-d);
             background-color: color-mix(in srgb, var(--color-c) 50%, transparent);
             border-radius: 2px;
@@ -960,16 +961,16 @@
             padding: 0;
         }
 
-        .box.is-editing .inline-graph {
+        .node.is-editing .inline-graph {
             cursor: pointer;
         }
 
-        .box.is-editing .inline-graph:hover {
+        .node.is-editing .inline-graph:hover {
             outline: 1px dashed var(--color-d);
             background-color: rgba(0, 0, 0, 0.05);
         }
 
-        .box.is-editing .inline-graph.is-active {
+        .node.is-editing .inline-graph.is-active {
             outline: 1.5px solid var(--color-d);
             background-color: color-mix(in srgb, var(--color-c) 50%, transparent);
         }
@@ -1104,17 +1105,17 @@
             box-sizing: border-box;
         }
 
-        .box.is-editing .bullet-marker {
+        .node.is-editing .bullet-marker {
             cursor: pointer;
             transition: background-color 0.15s ease, outline 0.15s ease;
         }
 
-        .box.is-editing .bullet-marker:hover {
+        .node.is-editing .bullet-marker:hover {
             outline: 1px dashed var(--color-d);
             background-color: color-mix(in srgb, var(--color-c) 60%, transparent);
         }
 
-        .box.is-editing .bullet-marker.is-active {
+        .node.is-editing .bullet-marker.is-active {
             outline: 1px solid var(--color-d);
             background-color: color-mix(in srgb, var(--color-c) 85%, transparent);
         }
@@ -1172,12 +1173,12 @@
     <div id="canvas-context-menu" class="wysiwyg-popover">
         <!-- 빈 캔버스 우클릭 메뉴 -->
         <div id="ctx-canvas-items">
-            <div class="menu-item" data-action="create-box">
+            <div class="menu-item" data-action="create-node">
                 <span class="menu-label">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="2" y="5" width="20" height="14" rx="2" />
                     </svg>
-                    박스 생성
+                    노드 생성
                 </span>
             </div>
             <div class="menu-divider"></div>
