@@ -1275,27 +1275,120 @@
     }
 
     const ANCHOR_SIDES = [
-        'top-left', 'top-right',
-        'right-top', 'right-bottom',
-        'bottom-left', 'bottom-right',
-        'left-top', 'left-bottom'
+        'top-left',
+        'top-right',
+        'bottom-left',
+        'bottom-right'
     ];
-    const VALID_EDGE_SIDES = new Set([
-        ...ANCHOR_SIDES,
-        'top', 'right', 'bottom', 'left' // 구 4면 포맷 폴백
-    ]);
-    const EDGE_STUB_EM = 2;
+    const LEGACY_EDGE_SIDE_MAP = {
+        'top-left': 'top-left',
+        'left-top': 'top-left',
+        'top': 'top-left',
+        'left': 'top-left',
+        'top-right': 'top-right',
+        'right-top': 'top-right',
+        'right': 'top-right',
+        'bottom-left': 'bottom-left',
+        'left-bottom': 'bottom-left',
+        'bottom': 'bottom-left',
+        'bottom-right': 'bottom-right',
+        'right-bottom': 'bottom-right'
+    };
+    const VALID_EDGE_SIDES = new Set(Object.keys(LEGACY_EDGE_SIDE_MAP));
+    const EDGE_STUB_EM = 3;
 
-    function getAnchorNormal(side) {
-        if (!side) return { dir: null, dx: 0, dy: 0 };
-        const base = side.split('-')[0];
-        switch (base) {
+    function normalizeEdgeSide(side) {
+        if (!side) return null;
+        return LEGACY_EDGE_SIDE_MAP[side] || null;
+    }
+
+    function getCornerAxes(side) {
+        const canonical = normalizeEdgeSide(side);
+        switch (canonical) {
+            case 'top-left': return { hDir: 'left', hx: -1, vDir: 'top', vy: -1 };
+            case 'top-right': return { hDir: 'right', hx: 1, vDir: 'top', vy: -1 };
+            case 'bottom-left': return { hDir: 'left', hx: -1, vDir: 'bottom', vy: 1 };
+            case 'bottom-right': return { hDir: 'right', hx: 1, vDir: 'bottom', vy: 1 };
+            default: return null;
+        }
+    }
+
+    function directionToNormal(dir) {
+        switch (dir) {
             case 'top': return { dir: 'top', dx: 0, dy: -1 };
             case 'right': return { dir: 'right', dx: 1, dy: 0 };
             case 'bottom': return { dir: 'bottom', dx: 0, dy: 1 };
             case 'left': return { dir: 'left', dx: -1, dy: 0 };
             default: return { dir: null, dx: 0, dy: 0 };
         }
+    }
+
+    function resolveCornerDirections(p1, fromSide, p2, toSide) {
+        const c1 = getCornerAxes(fromSide);
+        const c2 = toSide ? getCornerAxes(toSide) : null;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+
+        if (!c1) {
+            return { d1: directionToNormal(null), d2: null };
+        }
+
+        if (!c2) {
+            const scoreH = dx * c1.hx;
+            const scoreV = dy * c1.vy;
+            const dir1 = (scoreV > scoreH) ? c1.vDir : c1.hDir;
+            return { d1: directionToNormal(dir1), d2: null };
+        }
+
+        let dir1, dir2;
+        if (c1.hx === c2.hx && c1.vy === c2.vy) {
+            if (Math.abs(dy) >= Math.abs(dx)) {
+                dir1 = c1.hDir;
+                dir2 = c2.hDir;
+            } else {
+                dir1 = c1.vDir;
+                dir2 = c2.vDir;
+            }
+        } else if (c1.hx === -c2.hx && c1.vy === c2.vy) {
+            if (dx * c1.hx > 0) {
+                dir1 = c1.hDir;
+                dir2 = c2.hDir;
+            } else {
+                dir1 = c1.vDir;
+                dir2 = c2.vDir;
+            }
+        } else if (c1.hx === c2.hx && c1.vy === -c2.vy) {
+            if (dy * c1.vy > 0) {
+                dir1 = c1.vDir;
+                dir2 = c2.vDir;
+            } else {
+                dir1 = c1.hDir;
+                dir2 = c2.hDir;
+            }
+        } else {
+            const facingH = (dx * c1.hx) > 0;
+            const facingV = (dy * c1.vy) > 0;
+            if (facingH && !facingV) {
+                dir1 = c1.hDir;
+                dir2 = c2.hDir;
+            } else if (facingV && !facingH) {
+                dir1 = c1.vDir;
+                dir2 = c2.vDir;
+            } else if (facingH && facingV) {
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                    dir1 = c1.hDir;
+                    dir2 = c2.hDir;
+                } else {
+                    dir1 = c1.vDir;
+                    dir2 = c2.vDir;
+                }
+            } else {
+                dir1 = c1.hDir;
+                dir2 = c2.vDir;
+            }
+        }
+
+        return { d1: directionToNormal(dir1), d2: directionToNormal(dir2) };
     }
 
     function simplifyOrthogonalPoints(rawPts) {
@@ -1324,8 +1417,7 @@
     }
 
     function computeOrthogonalPath(p1, fromSide, p2, toSide = null) {
-        const d1 = getAnchorNormal(fromSide);
-        const d2 = toSide ? getAnchorNormal(toSide) : null;
+        const { d1, d2 } = resolveCornerDirections(p1, fromSide, p2, toSide);
 
         let stub1 = d1.dir ? EDGE_STUB_EM : 0;
         let stub2 = (d2 && d2.dir) ? EDGE_STUB_EM : 0;
@@ -1720,7 +1812,7 @@
                 nodeDiv.appendChild(handle);
             });
 
-            // 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치)
+            // 4모서리 edge 연결 핸들 (각 모서리에서 가로/세로 1em 안쪽)
             ANCHOR_SIDES.forEach(side => {
                 const anchor = document.createElement('div');
                 anchor.className = `node-anchor node-anchor-${side}`;
@@ -1772,26 +1864,19 @@
 
         getNodeAnchorPoint(nodeItem, side) {
             if (!nodeItem) return null;
+            const canonical = normalizeEdgeSide(side);
+            if (!canonical) return null;
             const x = nodeItem.left;
             const y = nodeItem.top;
             const w = nodeItem.width;
             const h = nodeItem.height;
             const ox = Math.min(1, w / 2);
             const oy = Math.min(1, h / 2);
-            switch (side) {
-                case 'top-left': return { x: x + ox, y };
-                case 'top-right': return { x: x + w - ox, y };
-                case 'right-top': return { x: x + w, y: y + oy };
-                case 'right-bottom': return { x: x + w, y: y + h - oy };
-                case 'bottom-left': return { x: x + ox, y: y + h };
-                case 'bottom-right': return { x: x + w - ox, y: y + h };
-                case 'left-top': return { x, y: y + oy };
-                case 'left-bottom': return { x, y: y + h - oy };
-                // 구 4면 중앙 폴백
-                case 'top': return { x: x + w / 2, y };
-                case 'right': return { x: x + w, y: y + h / 2 };
-                case 'bottom': return { x: x + w / 2, y: y + h };
-                case 'left': return { x, y: y + h / 2 };
+            switch (canonical) {
+                case 'top-left': return { x: x + ox, y: y + oy };
+                case 'top-right': return { x: x + w - ox, y: y + oy };
+                case 'bottom-left': return { x: x + ox, y: y + h - oy };
+                case 'bottom-right': return { x: x + w - ox, y: y + h - oy };
                 default: return null;
             }
         }
@@ -1897,6 +1982,8 @@
 
         createEdgeElement(id, fromNode, fromSide, toNode, toSide) {
             const edgeId = id || this.generateId('e');
+            const normFromSide = normalizeEdgeSide(fromSide);
+            const normToSide = normalizeEdgeSide(toSide);
             const edgeDiv = document.createElement('div');
             edgeDiv.className = 'edge';
             edgeDiv.id = edgeId;
@@ -1914,9 +2001,9 @@
                 id: edgeId,
                 type: 'edge',
                 fromNode,
-                fromSide,
+                fromSide: normFromSide,
                 toNode,
-                toSide,
+                toSide: normToSide,
                 element: edgeDiv
             };
 
@@ -2294,14 +2381,17 @@
 
             // 3. edges 생성 및 갱신
             edges.forEach(edge => {
+                const fromSide = normalizeEdgeSide(edge.fromSide);
+                const toSide = normalizeEdgeSide(edge.toSide);
+                if (!fromSide || !toSide) return;
                 const existing = this.store.elementsMap.get(edge.id);
                 if (!existing) {
-                    this.store.createEdgeElement(edge.id, edge.fromNode, edge.fromSide, edge.toNode, edge.toSide);
+                    this.store.createEdgeElement(edge.id, edge.fromNode, fromSide, edge.toNode, toSide);
                 } else {
                     existing.fromNode = edge.fromNode;
-                    existing.fromSide = edge.fromSide;
+                    existing.fromSide = fromSide;
                     existing.toNode = edge.toNode;
-                    existing.toSide = edge.toSide;
+                    existing.toSide = toSide;
                     this.store.updateEdgeVisual(existing);
                 }
             });
@@ -4829,7 +4919,7 @@
             let bestAnchor = null;
             let bestDist = ANCHOR_SNAP_RADIUS;
 
-            // 1. 8점 앵커 핸들 근처 직접 스냅 우선
+            // 1. 4모서리 앵커 핸들 근처 직접 스냅 우선
             this.store.elementsMap.forEach(item => {
                 if (item.type !== 'node' || item.id === excludeNodeId) return;
                 for (const side of ANCHOR_SIDES) {
@@ -4845,7 +4935,7 @@
 
             if (bestAnchor) return bestAnchor;
 
-            // 2. 노드 영역 내부에 포인터가 있을 때 가장 가까운 8점 중 하나로 스냅
+            // 2. 노드 영역 내부에 포인터가 있을 때 가장 가까운 4모서리 중 하나로 스냅
             for (const item of this.store.elementsMap.values()) {
                 if (item.type !== 'node' || item.id === excludeNodeId) continue;
                 const nLeft = item.left;
@@ -5264,7 +5354,7 @@
                     }
                 }
 
-                // 2-A. 노드 8점 앵커 핸들 클릭 -> 새 Edge 연결 드래그 시작
+                // 2-A. 노드 4모서리 앵커 핸들 클릭 -> 새 Edge 연결 드래그 시작
                 const anchorHandle = e.target.closest('.node-anchor');
                 if (anchorHandle && e.button === 0) {
                     const node = anchorHandle.closest('.node');
@@ -5751,7 +5841,7 @@
                     return;
                 }
 
-                // 0-B. 노드 4면 중앙 Edge 연결/재연결 완료 처리
+                // 0-B. 노드 4모서리 Edge 연결/재연결 완료 처리
                 if (this.edgeConnectData && this.edgeConnectData.pointerId === e.pointerId) {
                     const data = this.edgeConnectData;
                     this.edgeConnectData = null;
@@ -6156,10 +6246,12 @@
             rawEdges.forEach(edge => {
                 const fromItem = this.store.elementsMap.get(edge.fromNode);
                 const toItem = this.store.elementsMap.get(edge.toNode);
+                const fromSide = normalizeEdgeSide(edge.fromSide);
+                const toSide = normalizeEdgeSide(edge.toSide);
                 if (fromItem && fromItem.type === 'node' &&
                     toItem && toItem.type === 'node' &&
-                    VALID_EDGE_SIDES.has(edge.fromSide) && VALID_EDGE_SIDES.has(edge.toSide)) {
-                    this.store.createEdgeElement(edge.id, edge.fromNode, edge.fromSide, edge.toNode, edge.toSide);
+                    fromSide && toSide) {
+                    this.store.createEdgeElement(edge.id, edge.fromNode, fromSide, edge.toNode, toSide);
                 }
             });
 

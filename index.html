@@ -283,7 +283,7 @@
             cursor: ew-resize;
         }
 
-        /* node 8점 edge 연결 핸들 (각 변 양 끝에서 1em 위치) */
+        /* node 4모서리 edge 연결 핸들 (각 모서리에서 가로/세로 1em 안쪽) */
         .node-anchor {
             position: absolute;
             width: 0.75em;
@@ -329,14 +329,10 @@
             display: none !important;
         }
 
-        .node-anchor-top-left { top: 0; left: min(1em, 50%); }
-        .node-anchor-top-right { top: 0; left: calc(100% - min(1em, 50%)); }
-        .node-anchor-right-top { top: min(1em, 50%); left: 100%; }
-        .node-anchor-right-bottom { top: calc(100% - min(1em, 50%)); left: 100%; }
-        .node-anchor-bottom-left { top: 100%; left: min(1em, 50%); }
-        .node-anchor-bottom-right { top: 100%; left: calc(100% - min(1em, 50%)); }
-        .node-anchor-left-top { top: min(1em, 50%); left: 0; }
-        .node-anchor-left-bottom { top: calc(100% - min(1em, 50%)); left: 0; }
+        .node-anchor-top-left { top: min(0.875em, 50%); left: min(0.875em, 50%); }
+        .node-anchor-top-right { top: min(0.875em, 50%); left: calc(100% - min(0.875em, 50%)); }
+        .node-anchor-bottom-left { top: calc(100% - min(0.875em, 50%)); left: min(0.875em, 50%); }
+        .node-anchor-bottom-right { top: calc(100% - min(0.875em, 50%)); left: calc(100% - min(0.875em, 50%)); }
 
         body.is-connecting-edge,
         body.is-connecting-edge * {
