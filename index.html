@@ -295,21 +295,17 @@
             z-index: 15;
             transform: translate(-50%, -50%);
             opacity: 0;
-            pointer-events: none;
+            pointer-events: auto;
             cursor: crosshair;
             transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
         }
 
-        .node:hover > .node-anchor,
-        .node.selected > .node-anchor,
         body.is-connecting-edge .node:not(.is-edge-source) > .node-anchor {
             opacity: 1;
-            pointer-events: auto;
         }
 
         .node-anchor:hover {
             opacity: 1;
-            pointer-events: auto;
             transform: translate(-50%, -50%) scale(1.25);
             background-color: var(--color-e);
         }
