@@ -46,15 +46,6 @@
       "text": "<p>모든 morphism이 isomorphism인 category를 <b>groupoid</b>라 한다.</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>Identity morphism만 존재하는 category(당연히 groupoid)를 <b>discrete category</b>라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">Group(더 일반적으로 monoid) $G$에 대하여 $\\mathrm{B}G$를</p><p style=\"text-align: center; margin-bottom: 0.25em;\">$\\mathrm{Ob}(\\mathrm{B}G)=\\ast,\\quad \\operatorname{Hom}(\\ast,\\ast)=G$</p><p>과 같이 정의한다. 이 때 $\\mathrm{B}G$는 one-object groupoid이다.</p></div></div>"
     },
     {
-      "id": "boc8mql",
-      "type": "text",
-      "x": 56,
-      "y": 113,
-      "width": 36,
-      "height": 8,
-      "text": "<p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic,$\\quad f,g$는 epic $\\implies g \\circ f$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 section $\\implies f$는 section,$\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div>"
-    },
-    {
       "id": "btmavdy",
       "type": "text",
       "x": 108,
@@ -71,6 +62,15 @@
       "width": 36,
       "height": 18,
       "text": "<p style=\"margin-bottom: 0.5em;\">$f \\colon A \\to B$와 object $C$에 대하여</p><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f_{\\ast} \\colon \\mathrm{Hom}(C,A) \\to \\mathrm{Hom}(C,B),\\quad g \\mapsto f \\circ g \\qquad$(post-composition)</p></div></div><div class=\"bullet-item\" style=\"padding-left: 1em;\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.5em;\">$f^{\\ast} \\colon \\mathrm{Hom}(B,C) \\to \\mathrm{Hom}(A,C),\\quad g \\mapsto g \\circ f \\qquad$(pre-composition)</p></div></div><p style=\"margin-bottom: 0.5em;\">으로 정의한다. 이 때,</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p>$f$는 monic $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_\\ast$는 injective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2.</span><div class=\"bullet-content\"><p>$f$는 epic $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^\\ast$는 surjective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">3.</span><div class=\"bullet-content\"><p>$f$는 section $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^\\ast$는 injective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">4.</span><div class=\"bullet-content\"><p>$f$는 retraction $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_\\ast$는 surjective</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">5.</span><div class=\"bullet-content\"><p>$f$는 isomorphism $\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f_\\ast$는 bijective</p><p>$\\mkern127mu\\iff \\forall C \\in \\mathrm{Ob}(\\mathcal{C}),\\; f^\\ast$는 bijective</p></div></div>"
+    },
+    {
+      "id": "boc8mql",
+      "type": "text",
+      "x": 57,
+      "y": 119,
+      "width": 36,
+      "height": 8,
+      "text": "<p style=\"margin-bottom: 0.25em;\">$f \\colon A \\to B,\\; g \\colon B \\to C$에 대하여</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$f,g$는 monic $\\implies g \\circ f$는 monic,$\\quad f,g$는 epic $\\implies g \\circ f$</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 monic $\\implies f$는 monic,$\\mkern38mu g \\circ f$는 epic $\\implies g$는 epic</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">•</span><div class=\"bullet-content\"><p>$g\\circ f$는 section $\\implies f$는 section,$\\mkern10mu g \\circ f$는 retraction $\\implies \\!g$는 retraction</p></div></div>"
     },
     {
       "id": "b717peh",
@@ -245,6 +245,13 @@
       "toSide": "top-left"
     },
     {
+      "id": "egkxwfe",
+      "fromNode": "buozbig",
+      "fromSide": "bottom-right",
+      "toNode": "boc8mql",
+      "toSide": "top-left"
+    },
+    {
       "id": "egpmu6c",
       "fromNode": "blwhl9e",
       "fromSide": "bottom-left",
@@ -284,20 +291,6 @@
       "fromNode": "bhamp23",
       "fromSide": "top-left",
       "toNode": "bhbvdo7",
-      "toSide": "top-left"
-    },
-    {
-      "id": "eoi9qhf",
-      "fromNode": "bhrfxx1",
-      "fromSide": "top-right",
-      "toNode": "boc8mql",
-      "toSide": "top-left"
-    },
-    {
-      "id": "evsfhes",
-      "fromNode": "buozbig",
-      "fromSide": "top-right",
-      "toNode": "boc8mql",
       "toSide": "top-left"
     },
     {
