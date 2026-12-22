@@ -115,7 +115,7 @@
       "y": 168,
       "width": 36,
       "height": 8,
-      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의된 $\\mathcal{D}^{\\mathcal{C}}$를 <b>functor category</b>라 한다.</p><p style=\"padding-left: 2em;\"><br></p>"
+      "text": "<p style=\"margin-bottom: 0.5em;\">Category $\\mathcal{C},\\mathcal{D}$에 대하여 functor category $\\mathcal{D}^{\\mathcal{C}}$를</p><p style=\"padding-left: 2em; margin-bottom: 0.5em;\">$\\mathrm{Ob}(\\mathcal{D}^{\\mathcal{C}})$ : functors $\\mathcal{C \\to \\mathcal{D}},\\qquad$$\\mathrm{Mor}(\\mathcal{D}^{\\mathcal{C}})$ : natural transformations</p><p>으로 정의한다.</p><p style=\"padding-left: 2em;\"><br></p>"
     },
     {
       "id": "b87xsbc",
