@@ -1471,6 +1471,43 @@
         return simplifyOrthogonalPoints(raw);
     }
 
+    function normalizeBendOffset(bend) {
+        if (!bend || typeof bend !== 'object') return null;
+        const dx = Number(bend.dx);
+        const dy = Number(bend.dy);
+        if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
+        return { dx, dy };
+    }
+
+    function computeDefaultBendPoints(p1, fromSide, p2, toSide) {
+        const ortho = computeOrthogonalPath(p1, fromSide, p2, toSide);
+        if (ortho.length === 4) {
+            return { c1: { ...ortho[1] }, c2: { ...ortho[2] } };
+        }
+        if (ortho.length === 3) {
+            return {
+                c1: { ...ortho[1] },
+                c2: {
+                    x: Math.round((ortho[1].x + p2.x) / 2),
+                    y: Math.round((ortho[1].y + p2.y) / 2)
+                }
+            };
+        }
+        if (ortho.length >= 5) {
+            return { c1: { ...ortho[1] }, c2: { ...ortho[ortho.length - 2] } };
+        }
+        return {
+            c1: {
+                x: Math.round(p1.x + (p2.x - p1.x) / 3),
+                y: Math.round(p1.y + (p2.y - p1.y) / 3)
+            },
+            c2: {
+                x: Math.round(p1.x + (p2.x - p1.x) * 2 / 3),
+                y: Math.round(p1.y + (p2.y - p1.y) * 2 / 3)
+            }
+        };
+    }
+
     function isSegmentIntersectingRect(x1, y1, x2, y2, mLeft, mTop, mRight, mBottom) {
         // 1. AABB 빠른 탈락 검사
         const minX = Math.min(x1, x2);
@@ -1894,15 +1931,27 @@
             return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y };
         }
 
+        getEdgeControlPoints(edgeItem) {
+            const ep = this.getEdgeEndpoints(edgeItem);
+            if (!ep) return null;
+            const p1 = { x: ep.x1, y: ep.y1 };
+            const p2 = { x: ep.x2, y: ep.y2 };
+            let c1, c2;
+            if (edgeItem.bend1 && edgeItem.bend2) {
+                c1 = { x: p1.x + edgeItem.bend1.dx, y: p1.y + edgeItem.bend1.dy };
+                c2 = { x: p2.x + edgeItem.bend2.dx, y: p2.y + edgeItem.bend2.dy };
+            } else {
+                const def = computeDefaultBendPoints(p1, edgeItem.fromSide, p2, edgeItem.toSide);
+                c1 = edgeItem.bend1 ? { x: p1.x + edgeItem.bend1.dx, y: p1.y + edgeItem.bend1.dy } : def.c1;
+                c2 = edgeItem.bend2 ? { x: p2.x + edgeItem.bend2.dx, y: p2.y + edgeItem.bend2.dy } : def.c2;
+            }
+            return { p1, c1, c2, p2 };
+        }
+
         getEdgePathPoints(edgeItem) {
-            const pts = this.getEdgeEndpoints(edgeItem);
-            if (!pts) return null;
-            return computeOrthogonalPath(
-                { x: pts.x1, y: pts.y1 },
-                edgeItem.fromSide,
-                { x: pts.x2, y: pts.y2 },
-                edgeItem.toSide
-            );
+            const ctrl = this.getEdgeControlPoints(edgeItem);
+            if (!ctrl) return null;
+            return [ctrl.p1, ctrl.c1, ctrl.c2, ctrl.p2];
         }
 
         createEdgeSvgStructure(edgeDiv) {
@@ -1967,6 +2016,17 @@
                 endHandle.style.left = `${last.x - minX}em`;
                 endHandle.style.top = `${last.y - minY}em`;
             }
+
+            const bend1Handle = edgeDiv.querySelector('.edge-bend-1');
+            const bend2Handle = edgeDiv.querySelector('.edge-bend-2');
+            if (bend1Handle && pts.length >= 4) {
+                bend1Handle.style.left = `${pts[1].x - minX}em`;
+                bend1Handle.style.top = `${pts[1].y - minY}em`;
+            }
+            if (bend2Handle && pts.length >= 4) {
+                bend2Handle.style.left = `${pts[2].x - minX}em`;
+                bend2Handle.style.top = `${pts[2].y - minY}em`;
+            }
         }
 
         createEdgePreview(p1, fromSide) {
@@ -1980,7 +2040,7 @@
             return edgeDiv;
         }
 
-        createEdgeElement(id, fromNode, fromSide, toNode, toSide) {
+        createEdgeElement(id, fromNode, fromSide, toNode, toSide, bend1 = null, bend2 = null) {
             const edgeId = id || this.generateId('e');
             const normFromSide = normalizeEdgeSide(fromSide);
             const normToSide = normalizeEdgeSide(toSide);
@@ -1997,6 +2057,13 @@
                 edgeDiv.appendChild(handle);
             });
 
+            [1, 2].forEach(idx => {
+                const handle = document.createElement('div');
+                handle.className = `edge-bend edge-bend-${idx}`;
+                handle.dataset.bend = String(idx);
+                edgeDiv.appendChild(handle);
+            });
+
             const item = {
                 id: edgeId,
                 type: 'edge',
@@ -2004,6 +2071,8 @@
                 fromSide: normFromSide,
                 toNode,
                 toSide: normToSide,
+                bend1: normalizeBendOffset(bend1),
+                bend2: normalizeBendOffset(bend2),
                 element: edgeDiv
             };
 
@@ -2274,13 +2343,16 @@
                         text: textContent
                     });
                 } else if (item.type === 'edge') {
-                    edges.push({
+                    const edgeSnap = {
                         id: item.id,
                         fromNode: item.fromNode,
                         fromSide: item.fromSide,
                         toNode: item.toNode,
                         toSide: item.toSide
-                    });
+                    };
+                    if (item.bend1) edgeSnap.bend1 = { dx: item.bend1.dx, dy: item.bend1.dy };
+                    if (item.bend2) edgeSnap.bend2 = { dx: item.bend2.dx, dy: item.bend2.dy };
+                    edges.push(edgeSnap);
                 }
             });
             return JSON.stringify({ nodes, edges });
@@ -2386,12 +2458,14 @@
                 if (!fromSide || !toSide) return;
                 const existing = this.store.elementsMap.get(edge.id);
                 if (!existing) {
-                    this.store.createEdgeElement(edge.id, edge.fromNode, fromSide, edge.toNode, toSide);
+                    this.store.createEdgeElement(edge.id, edge.fromNode, fromSide, edge.toNode, toSide, edge.bend1 || null, edge.bend2 || null);
                 } else {
                     existing.fromNode = edge.fromNode;
                     existing.fromSide = fromSide;
                     existing.toNode = edge.toNode;
                     existing.toSide = toSide;
+                    existing.bend1 = normalizeBendOffset(edge.bend1);
+                    existing.bend2 = normalizeBendOffset(edge.bend2);
                     this.store.updateEdgeVisual(existing);
                 }
             });
@@ -5519,8 +5593,11 @@
             // 드래그 생성 상태 { type, pointerId, startCellX, startCellY, element }
             this.drawInfo = null;
 
-            // 노드 4면 중앙 edge 연결/재연결 상태
+            // 노드 4모서리 edge 연결/재연결 상태
             this.edgeConnectData = null;
+
+            // edge 꺾임 제어점 드래그 상태
+            this.edgeBendData = null;
 
             // 마키 영역 선택 DOM
             this.marqueeEl = document.getElementById('selection-marquee');
@@ -5647,6 +5724,22 @@
             this.edgeConnectData = null;
         }
 
+        cancelEdgeBend() {
+            if (!this.edgeBendData) return;
+            const data = this.edgeBendData;
+            if (data.pointerId !== undefined) {
+                try { document.body.releasePointerCapture(data.pointerId); } catch (_) { }
+            }
+            document.body.classList.remove('is-bending-edge');
+            if (data.handleEl) data.handleEl.classList.remove('is-dragging');
+            this.viewport.hideTooltip();
+            data.edgeItem.bend1 = data.initialBend1;
+            data.edgeItem.bend2 = data.initialBend2;
+            this.store.updateEdgeVisual(data.edgeItem);
+            if (this.historyManager) this.historyManager.discardActionStart();
+            this.edgeBendData = null;
+        }
+
         showContextMenu(clientX, clientY, targetMode = 'canvas', hasSelection = false) {
             if (!this.contextMenuEl) return;
             const gridPos = this.viewport.screenToGrid(clientX, clientY);
@@ -5701,6 +5794,22 @@
         bindEvents() {
             // 노드 더블클릭 -> 글쓰기(편집) 모드 진입 (수식 더블클릭 시 수식 수정 버블, 마커 더블클릭 시 기호 수정 버블 활성화)
             window.addEventListener('dblclick', (e) => {
+                const bendHandle = e.target.closest('.edge-bend');
+                if (bendHandle) {
+                    const edgeEl = bendHandle.closest('.edge');
+                    const edgeItem = edgeEl ? this.store.elementsMap.get(edgeEl.id) : null;
+                    if (edgeItem && edgeItem.type === 'edge') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (this.historyManager) this.historyManager.recordActionStart();
+                        edgeItem.bend1 = null;
+                        edgeItem.bend2 = null;
+                        this.store.updateEdgeVisual(edgeItem);
+                        if (this.historyManager) this.historyManager.commitAction();
+                        return;
+                    }
+                }
+
                 const node = e.target.closest('.node');
                 if (node) {
                     e.preventDefault();
@@ -6093,6 +6202,48 @@
                     }
                 }
 
+                // 2-B2. Edge 꺾임 제어점 핸들 클릭 (단일 선택된 Edge) -> 자유 1em 스냅 이동
+                const bendHandle = e.target.closest('.edge-bend');
+                if (bendHandle && e.button === 0) {
+                    const edgeEl = bendHandle.closest('.edge');
+                    if (edgeEl && this.selectionManager.selectedElements.size === 1) {
+                        const edgeItem = this.store.elementsMap.get(edgeEl.id);
+                        if (edgeItem && edgeItem.type === 'edge') {
+                            e.stopPropagation();
+                            e.preventDefault();
+
+                            const ctrl = this.store.getEdgeControlPoints(edgeItem);
+                            if (ctrl) {
+                                if (this.historyManager) this.historyManager.recordActionStart();
+                                const initialBend1 = edgeItem.bend1 ? { ...edgeItem.bend1 } : null;
+                                const initialBend2 = edgeItem.bend2 ? { ...edgeItem.bend2 } : null;
+
+                                if (!edgeItem.bend1) {
+                                    edgeItem.bend1 = { dx: ctrl.c1.x - ctrl.p1.x, dy: ctrl.c1.y - ctrl.p1.y };
+                                }
+                                if (!edgeItem.bend2) {
+                                    edgeItem.bend2 = { dx: ctrl.c2.x - ctrl.p2.x, dy: ctrl.c2.y - ctrl.p2.y };
+                                }
+
+                                document.body.classList.add('is-bending-edge');
+                                bendHandle.classList.add('is-dragging');
+
+                                this.edgeBendData = {
+                                    pointerId: e.pointerId,
+                                    edgeItem,
+                                    bendIndex: parseInt(bendHandle.dataset.bend, 10),
+                                    handleEl: bendHandle,
+                                    initialBend1,
+                                    initialBend2,
+                                    isDragging: false
+                                };
+                                try { document.body.setPointerCapture(e.pointerId); } catch (_) { }
+                                return;
+                            }
+                        }
+                    }
+                }
+
                 // 2-C. 노드 리사이즈 핸들 클릭 (단일 선택된 노드)
                 const resizeHandle = e.target.closest('.node-resize');
                 if (resizeHandle && e.button === 0) {
@@ -6306,6 +6457,27 @@
                             ? computeOrthogonalPath(endPt, endSide, fixedPt, fixedSide)
                             : computeOrthogonalPath(fixedPt, fixedSide, endPt, endSide);
                         this.store.applyEdgePathGeometry(edgeItem.element, pts);
+                    }
+                    return;
+                }
+
+                // 0-C. Edge 꺾임 제어점 자유 드래그 중 (1em 그리드 스냅)
+                if (this.edgeBendData && this.edgeBendData.pointerId === e.pointerId) {
+                    const { edgeItem, bendIndex } = this.edgeBendData;
+                    const raw = this.viewport.screenToGridFloat(e.clientX, e.clientY);
+                    const gx = Math.max(0, Math.round(raw.x));
+                    const gy = Math.max(0, Math.round(raw.y));
+                    const ep = this.store.getEdgeEndpoints(edgeItem);
+                    if (ep) {
+                        if (bendIndex === 1) {
+                            edgeItem.bend1 = { dx: gx - ep.x1, dy: gy - ep.y1 };
+                        } else {
+                            edgeItem.bend2 = { dx: gx - ep.x2, dy: gy - ep.y2 };
+                        }
+                        this.edgeBendData.isDragging = true;
+                        this.store.updateEdgeVisual(edgeItem);
+                        this.viewport.ensureGridSize(gx + 2, gy + 2);
+                        this.viewport.showTooltip(e.clientX + 14, e.clientY + 14, `X: ${gx}em, Y: ${gy}em`, 0);
                     }
                     return;
                 }
@@ -6548,6 +6720,8 @@
                                 edgeItem.fromSide = newFromSide;
                                 edgeItem.toNode = newToNode;
                                 edgeItem.toSide = newToSide;
+                                edgeItem.bend1 = null;
+                                edgeItem.bend2 = null;
                                 this.store.updateEdgeVisual(edgeItem);
                                 if (this.historyManager) this.historyManager.commitAction();
                                 committed = true;
@@ -6557,6 +6731,26 @@
                             this.store.updateEdgeVisual(edgeItem);
                             if (this.historyManager) this.historyManager.discardActionStart();
                         }
+                    }
+                    return;
+                }
+
+                // 0-C. Edge 꺾임 제어점 드래그 완료 처리
+                if (this.edgeBendData && this.edgeBendData.pointerId === e.pointerId) {
+                    const data = this.edgeBendData;
+                    this.edgeBendData = null;
+                    try { document.body.releasePointerCapture(e.pointerId); } catch (_) { }
+                    document.body.classList.remove('is-bending-edge');
+                    if (data.handleEl) data.handleEl.classList.remove('is-dragging');
+                    this.viewport.hideTooltip();
+
+                    if (e.type === 'pointercancel' || !data.isDragging) {
+                        data.edgeItem.bend1 = data.initialBend1;
+                        data.edgeItem.bend2 = data.initialBend2;
+                        this.store.updateEdgeVisual(data.edgeItem);
+                        if (this.historyManager) this.historyManager.discardActionStart();
+                    } else {
+                        if (this.historyManager) this.historyManager.commitAction();
                     }
                     return;
                 }
@@ -6732,6 +6926,10 @@
                         this.hideContextMenu();
                         return;
                     }
+                    if (this.edgeBendData) {
+                        this.cancelEdgeBend();
+                        return;
+                    }
                     if (this.addModeManager.currentMode) {
                         this.addModeManager.setMode(null);
                     } else {
@@ -6875,13 +7073,16 @@
             });
 
             edges.forEach(edge => {
-                data.edges.push({
+                const edgeObj = {
                     id: edge.id,
                     fromNode: edge.fromNode,
                     fromSide: edge.fromSide,
                     toNode: edge.toNode,
                     toSide: edge.toSide
-                });
+                };
+                if (edge.bend1) edgeObj.bend1 = { dx: edge.bend1.dx, dy: edge.bend1.dy };
+                if (edge.bend2) edgeObj.bend2 = { dx: edge.bend2.dx, dy: edge.bend2.dy };
+                data.edges.push(edgeObj);
             });
 
             return data;
@@ -6918,7 +7119,7 @@
                 if (fromItem && fromItem.type === 'node' &&
                     toItem && toItem.type === 'node' &&
                     fromSide && toSide) {
-                    this.store.createEdgeElement(edge.id, edge.fromNode, fromSide, edge.toNode, toSide);
+                    this.store.createEdgeElement(edge.id, edge.fromNode, fromSide, edge.toNode, toSide, edge.bend1 || null, edge.bend2 || null);
                 }
             });
 

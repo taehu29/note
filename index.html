@@ -361,6 +361,38 @@
             background-color: var(--color-e);
         }
 
+        /* edge 꺾임 제어점 핸들 2개 (단일 선택 시 표시, 자유 1em 스냅 이동) */
+        .edge-bend {
+            position: absolute;
+            width: 0.75em;
+            height: 0.75em;
+            border-radius: 50%;
+            background-color: var(--color-b);
+            border: 2px solid var(--color-z);
+            box-sizing: border-box;
+            z-index: 12;
+            transform: translate(-50%, -50%);
+            display: none;
+            pointer-events: auto;
+            cursor: move;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+
+        body.single-selected .edge.selected .edge-bend {
+            display: block;
+        }
+
+        .edge-bend:hover,
+        .edge-bend.is-dragging {
+            transform: translate(-50%, -50%) scale(1.25);
+            background-color: var(--color-z);
+        }
+
+        body.is-bending-edge,
+        body.is-bending-edge * {
+            cursor: grabbing !important;
+        }
+
         body.is-moving-objects,
         body.is-moving-objects * {
             cursor: grabbing !important;
