@@ -87,8 +87,8 @@
       "x": 52,
       "y": 143,
       "width": 36,
-      "height": 7,
-      "text": "<p><br></p>"
+      "height": 10,
+      "text": "<div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1.</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">Functor $F \\colon \\mathcal{C} \\to \\mathcal{D}$가</p><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">1)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall A, B \\in \\mathrm{Ob}(\\mathcal{C}),\\; \\mathrm{Hom}_{\\mathcal{C}}(A,B)\\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$ is injective</p><p style=\"margin-bottom: 0.25em;\">를 만족하면 $F$를 <b>faithful</b> functor라 한다.</p></div></div><div class=\"bullet-item\"><span class=\"bullet-marker\" contenteditable=\"false\">2)</span><div class=\"bullet-content\"><p style=\"margin-bottom: 0.25em;\">$\\forall A, B \\in \\mathrm{Ob}(\\mathcal{C}),\\; \\mathrm{Hom}_{\\mathcal{C}}(A,B)\\to \\mathrm{Hom}_{\\mathcal{D}}(F(A),F(B))$ is surjective</p><p>를 만족하면 $F$를 <b>full</b> functor라 한다.</p></div></div></div></div>"
     },
     {
       "id": "bhamp23",
