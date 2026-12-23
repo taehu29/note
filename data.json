@@ -111,7 +111,7 @@
     {
       "id": "n3h1fq5",
       "type": "text",
-      "x": 6,
+      "x": 7,
       "y": 166,
       "width": 36,
       "height": 10,
@@ -229,7 +229,7 @@
         "dy": 2
       },
       "bend2": {
-        "dx": -2,
+        "dx": -3,
         "dy": 0
       }
     },
@@ -280,7 +280,15 @@
       "fromNode": "blwhl9e",
       "fromSide": "bottom-left",
       "toNode": "bajd7ka",
-      "toSide": "top-left"
+      "toSide": "top-left",
+      "bend1": {
+        "dx": 0,
+        "dy": 4
+      },
+      "bend2": {
+        "dx": -3,
+        "dy": 0
+      }
     },
     {
       "id": "engiy9u",
