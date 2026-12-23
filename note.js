@@ -4457,6 +4457,634 @@
             }
         }
 
+        // =====================================================================
+        // 복사 / 잘라내기 / 붙여넣기 (수식, 그래프, 글머리 기호, 서식 무손실 지원)
+        // =====================================================================
+        isBoundaryAtEdge(container, offset, ancestor, atStart) {
+            if (!ancestor || !container || !ancestor.contains(container)) return false;
+            const testRange = document.createRange();
+            try {
+                if (atStart) {
+                    testRange.setStart(ancestor, 0);
+                    testRange.setEnd(container, offset);
+                } else {
+                    testRange.setStart(container, offset);
+                    testRange.setEnd(ancestor, ancestor.childNodes.length);
+                }
+            } catch (_) {
+                return false;
+            }
+            const temp = document.createElement('div');
+            temp.appendChild(testRange.cloneContents());
+            temp.querySelectorAll('.trailing-soft-br').forEach(el => el.remove());
+            if (temp.querySelector('.inline-math, .inline-graph')) return false;
+            return temp.textContent.replace(/\u200B/g, '').trim() === '';
+        }
+
+        expandRangeForAtomicElements(textEl, range) {
+            const workRange = range.cloneRange();
+
+            const getElement = (n) => (n && n.nodeType === Node.TEXT_NODE ? n.parentNode : n);
+
+            // 1. 원자적 인라인 요소 (.inline-math, .inline-graph) 경계 확장
+            const startEl = getElement(workRange.startContainer);
+            const startAtomic = startEl?.closest?.('.inline-math, .inline-graph');
+            if (startAtomic && textEl.contains(startAtomic)) {
+                workRange.setStartBefore(startAtomic);
+            }
+
+            const endEl = getElement(workRange.endContainer);
+            const endAtomic = endEl?.closest?.('.inline-math, .inline-graph');
+            if (endAtomic && textEl.contains(endAtomic)) {
+                workRange.setEndAfter(endAtomic);
+            }
+
+            // 2. 글머리 기호 (.bullet-marker) 내부 선택 시 포함 확장
+            const startMarker = getElement(workRange.startContainer)?.closest?.('.bullet-marker');
+            if (startMarker && textEl.contains(startMarker)) {
+                const bulletItem = startMarker.closest('.bullet-item');
+                if (bulletItem && textEl.contains(bulletItem)) {
+                    workRange.setStartBefore(bulletItem);
+                } else {
+                    workRange.setStartBefore(startMarker);
+                }
+            }
+
+            const endMarker = getElement(workRange.endContainer)?.closest?.('.bullet-marker');
+            if (endMarker && textEl.contains(endMarker)) {
+                workRange.setEndAfter(endMarker);
+            }
+
+            // 3. 글머리 항목 (.bullet-item) 단위 확장
+            const startBullet = getElement(workRange.startContainer)?.closest?.('.bullet-item');
+            const endBullet = getElement(workRange.endContainer)?.closest?.('.bullet-item');
+            const validStartBullet = (startBullet && textEl.contains(startBullet)) ? startBullet : null;
+            const validEndBullet = (endBullet && textEl.contains(endBullet)) ? endBullet : null;
+
+            if (validStartBullet && validStartBullet === validEndBullet) {
+                const contentEl = validStartBullet.querySelector(':scope > .bullet-content');
+                if (contentEl &&
+                    this.isBoundaryAtEdge(workRange.startContainer, workRange.startOffset, contentEl, true) &&
+                    this.isBoundaryAtEdge(workRange.endContainer, workRange.endOffset, contentEl, false)) {
+                    workRange.selectNode(validStartBullet);
+                }
+            } else {
+                if (validStartBullet) {
+                    const contentEl = validStartBullet.querySelector(':scope > .bullet-content');
+                    if (contentEl && this.isBoundaryAtEdge(workRange.startContainer, workRange.startOffset, contentEl, true)) {
+                        workRange.setStartBefore(validStartBullet);
+                    }
+                }
+                if (validEndBullet && validEndBullet !== validStartBullet) {
+                    const contentEl = validEndBullet.querySelector(':scope > .bullet-content');
+                    if (contentEl && this.isBoundaryAtEdge(workRange.endContainer, workRange.endOffset, contentEl, false)) {
+                        workRange.setEndAfter(validEndBullet);
+                    }
+                }
+            }
+
+            return workRange;
+        }
+
+        isNodeEmptyBlock(el) {
+            if (!el) return true;
+            if (el.querySelector('.inline-math, .inline-graph, .bullet-item')) return false;
+            return (el.textContent || '').replace(/\u200B/g, '').trim() === '';
+        }
+
+        cleanClonedSelectionContainer(container, workRange) {
+            // 1. marker가 빠진 잘린 .bullet-item unwrap
+            let foundBrokenBullet = true;
+            while (foundBrokenBullet) {
+                foundBrokenBullet = false;
+                const bullets = container.querySelectorAll('.bullet-item');
+                for (const b of bullets) {
+                    if (!b.querySelector(':scope > .bullet-marker')) {
+                        const contentEl = b.querySelector(':scope > .bullet-content');
+                        const frag = document.createDocumentFragment();
+                        const source = contentEl || b;
+                        while (source.firstChild) frag.appendChild(source.firstChild);
+                        b.replaceWith(frag);
+                        foundBrokenBullet = true;
+                        break;
+                    }
+                }
+            }
+
+            // 2. .bullet-item 밖에 고립된 .bullet-content unwrap
+            let foundOrphanContent = true;
+            while (foundOrphanContent) {
+                foundOrphanContent = false;
+                const contents = container.querySelectorAll('.bullet-content');
+                for (const c of contents) {
+                    if (!c.parentElement || !c.parentElement.classList.contains('bullet-item')) {
+                        const frag = document.createDocumentFragment();
+                        while (c.firstChild) frag.appendChild(c.firstChild);
+                        c.replaceWith(frag);
+                        foundOrphanContent = true;
+                        break;
+                    }
+                }
+            }
+
+            // 3. 다음 블록 시작(offset 0)에서 끊겨 생긴 빈 마지막 <p> 유령 블록 제거
+            if (workRange && workRange.endOffset === 0 && container.childElementCount > 1) {
+                const last = container.lastElementChild;
+                if (last && last.tagName === 'P' && this.isNodeEmptyBlock(last)) {
+                    last.remove();
+                }
+            }
+
+            // 4. 블록 여부 판별
+            const children = Array.from(container.children);
+            const hasBulletChild = children.some(el => el.classList.contains('bullet-item'));
+            const pChildren = children.filter(el => el.tagName === 'P');
+            const hasStyledSingleP = pChildren.length === 1 && children.length === 1 && Boolean(
+                pChildren[0].style.textAlign || pChildren[0].style.paddingLeft || pChildren[0].style.marginBottom
+            );
+
+            // 서로 다른 블록을 가로질렀는지 확인
+            let spannedMultipleBlocks = false;
+            if (workRange) {
+                const getBlockAncestor = (n) => {
+                    const el = n && n.nodeType === Node.TEXT_NODE ? n.parentNode : n;
+                    return el?.closest?.('p, .bullet-item') || null;
+                };
+                const startBlk = getBlockAncestor(workRange.startContainer);
+                const endBlk = getBlockAncestor(workRange.endContainer);
+                if (startBlk && endBlk && startBlk !== endBlk) {
+                    spannedMultipleBlocks = true;
+                }
+            }
+
+            const isBlock = hasBulletChild || pChildren.length > 1 || hasStyledSingleP || spannedMultipleBlocks;
+
+            // 단일 무스타일 <p>만 들어 있는 인라인 선택이면 <p>를 풀어 인라인 HTML로 유지
+            if (!isBlock && children.length === 1 && container.firstElementChild.tagName === 'P') {
+                const onlyP = container.firstElementChild;
+                const hasOtherText = Array.from(container.childNodes).some(
+                    n => n.nodeType === Node.TEXT_NODE && (n.nodeValue || '').replace(/\u200B/g, '').length > 0
+                );
+                if (!hasOtherText) {
+                    const frag = document.createDocumentFragment();
+                    while (onlyP.firstChild) frag.appendChild(onlyP.firstChild);
+                    onlyP.replaceWith(frag);
+                }
+            }
+
+            return { isBlock };
+        }
+
+        serializeNodeToPlainText(node, indentLevel = 0) {
+            if (!node) return '';
+            if (node.nodeType === Node.TEXT_NODE) {
+                return (node.nodeValue || '').replace(/\u200B/g, '');
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+            const tag = node.tagName.toLowerCase();
+            if (tag === 'br') return '\n';
+
+            if (node.classList.contains('inline-math')) {
+                const latex = (node.dataset.latex || '').trim();
+                return latex ? `$${latex}$` : '';
+            }
+            if (node.classList.contains('inline-graph')) {
+                const tikz = (node.dataset.tikz || '').trim();
+                return tikz ? `\\begin{tikzpicture}\n${tikz}\n\\end{tikzpicture}` : '';
+            }
+            if (node.classList.contains('katex') || node.classList.contains('katex-html') || node.classList.contains('trailing-soft-br')) {
+                return '';
+            }
+
+            if (node.classList.contains('bullet-item')) {
+                const markerEl = node.querySelector(':scope > .bullet-marker');
+                const contentEl = node.querySelector(':scope > .bullet-content');
+                const marker = markerEl ? (markerEl.textContent || '').replace(/\u200B/g, '').trim() : '•';
+                const prefix = '  '.repeat(indentLevel) + (marker ? `${marker} ` : '');
+                if (!contentEl) return prefix.trimEnd();
+
+                const childLines = [];
+                Array.from(contentEl.children).forEach((child, idx) => {
+                    if (child.classList.contains('bullet-item')) {
+                        childLines.push(this.serializeNodeToPlainText(child, indentLevel + 1));
+                    } else if (child.tagName === 'P') {
+                        const txt = this.serializeInlineChildrenToPlainText(child);
+                        childLines.push(idx === 0 ? prefix + txt : '  '.repeat(indentLevel + 1) + txt);
+                    }
+                });
+                if (childLines.length === 0) {
+                    return prefix + this.serializeInlineChildrenToPlainText(contentEl);
+                }
+                if (contentEl.firstElementChild && contentEl.firstElementChild.classList.contains('bullet-item')) {
+                    return prefix.trimEnd() + '\n' + childLines.join('\n');
+                }
+                return childLines.join('\n');
+            }
+
+            return this.serializeInlineChildrenToPlainText(node, indentLevel);
+        }
+
+        serializeInlineChildrenToPlainText(el, indentLevel = 0) {
+            const parts = [];
+            Array.from(el.childNodes).forEach(child => {
+                parts.push(this.serializeNodeToPlainText(child, indentLevel));
+            });
+            return parts.join('');
+        }
+
+        serializeContainerToPlainText(container, indentLevel = 0) {
+            if (!container) return '';
+            const hasBlockChildren = Array.from(container.children).some(
+                el => el.tagName === 'P' || el.classList.contains('bullet-item')
+            );
+            if (!hasBlockChildren) {
+                return this.serializeInlineChildrenToPlainText(container, indentLevel);
+            }
+            const lines = [];
+            Array.from(container.childNodes).forEach(child => {
+                if (child.nodeType === Node.TEXT_NODE) {
+                    const txt = (child.nodeValue || '').replace(/\u200B/g, '');
+                    if (txt.trim()) lines.push(txt);
+                } else if (child.nodeType === Node.ELEMENT_NODE) {
+                    if (child.tagName === 'P' || child.classList.contains('bullet-item')) {
+                        lines.push(this.serializeNodeToPlainText(child, indentLevel));
+                    } else {
+                        const txt = this.serializeNodeToPlainText(child, indentLevel);
+                        if (txt) lines.push(txt);
+                    }
+                }
+            });
+            return lines.join('\n');
+        }
+
+        serializeSelectionForClipboard(textEl) {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+            const range = sel.getRangeAt(0);
+            if (!textEl.contains(range.commonAncestorContainer)) return null;
+
+            const workRange = this.expandRangeForAtomicElements(textEl, range);
+            const tempDiv = document.createElement('div');
+            tempDiv.appendChild(workRange.cloneContents());
+
+            const { isBlock } = this.cleanClonedSelectionContainer(tempDiv, workRange);
+            const plainText = this.serializeContainerToPlainText(tempDiv.cloneNode(true));
+            const cleanHtml = serializeHtmlToText(tempDiv);
+
+            return { workRange, isBlock, cleanHtml, plainText };
+        }
+
+        deleteRangeCleanly(textEl, workRange) {
+            if (!textEl || !workRange) return;
+
+            workRange.deleteContents();
+
+            // 비어버린 .bullet-item 정리 (단, textEl의 유일한 요소인 경우는 유지)
+            let removedAny = true;
+            while (removedAny) {
+                removedAny = false;
+                const bullets = Array.from(textEl.querySelectorAll('.bullet-item'));
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    const b = bullets[i];
+                    if (b === textEl.firstElementChild && textEl.children.length === 1) continue;
+                    const contentEl = b.querySelector(':scope > .bullet-content');
+                    if (!contentEl || this.isNodeEmptyBlock(contentEl)) {
+                        const parent = b.parentNode;
+                        b.remove();
+                        if (parent && parent.classList && parent.classList.contains('bullet-content') && !parent.children.length) {
+                            parent.innerHTML = '<p><br></p>';
+                        }
+                        removedAny = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!textEl.children.length || textEl.innerHTML.trim() === '') {
+                textEl.innerHTML = '<p><br></p>';
+                this.placeCaretAtNodeStart(textEl.firstElementChild);
+                return;
+            }
+
+            this.normalizeBlocks(textEl);
+
+            const sel = window.getSelection();
+            if (sel && sel.rangeCount > 0) {
+                const r = sel.getRangeAt(0);
+                let container = r.startContainer;
+                const el = container.nodeType === Node.TEXT_NODE ? container.parentNode : container;
+                const p = el?.closest?.('p');
+                if (p && textEl.contains(p)) {
+                    if (!p.childNodes.length || (p.textContent.replace(/\u200B/g, '') === '' && !p.querySelector('.inline-math, .inline-graph'))) {
+                        p.innerHTML = '<br>';
+                        this.placeCaretAtNodeStart(p);
+                        return;
+                    }
+                    r.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(r);
+                    return;
+                }
+            }
+
+            this.placeCaretAtNodeStart(textEl.firstElementChild);
+        }
+
+        insertPastedInlineHtml(textEl, cleanInlineHtml) {
+            if (!textEl || !cleanInlineHtml) return;
+            textEl.focus();
+            this.normalizeBlocks(textEl);
+
+            const sel = window.getSelection();
+            let range = null;
+            if (sel && sel.rangeCount > 0 && textEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                range = sel.getRangeAt(0);
+            } else {
+                this.placeCaretAtEnd(textEl);
+                range = window.getSelection().getRangeAt(0);
+            }
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = parseMathToHtml(`<p>${cleanInlineHtml}</p>`);
+            const wrapperP = tempDiv.querySelector('p');
+            const nodesToInsert = wrapperP ? Array.from(wrapperP.childNodes) : Array.from(tempDiv.childNodes);
+
+            // 빈 <br>만 들어 있는 <p>에 삽입하는 경우 <br> 제거
+            if (nodesToInsert.length === 1 && nodesToInsert[0].tagName === 'BR') {
+                return;
+            }
+
+            const startEl = range.startContainer.nodeType === Node.TEXT_NODE ? range.startContainer.parentNode : range.startContainer;
+            const currentP = startEl?.closest?.('p');
+            if (currentP && textEl.contains(currentP)) {
+                this.cleanupDummyBrInParagraph(currentP);
+                // cleanup 후 range 보정
+                if (currentP.childNodes.length === 1 && currentP.firstChild.tagName === 'BR') {
+                    currentP.innerHTML = '';
+                    range = document.createRange();
+                    range.setStart(currentP, 0);
+                    range.collapse(true);
+                }
+            }
+
+            const frag = document.createDocumentFragment();
+            let lastInserted = null;
+            nodesToInsert.forEach(n => {
+                lastInserted = n;
+                frag.appendChild(n);
+            });
+
+            range.insertNode(frag);
+
+            this.initMathInContainer(textEl);
+            this.initGraphInContainer(textEl);
+            this.initBulletsInContainer(textEl);
+
+            if (currentP && textEl.contains(currentP)) {
+                this.cleanupDummyBrInParagraph(currentP);
+            }
+
+            if (lastInserted && lastInserted.parentNode) {
+                if (lastInserted.nodeType === Node.TEXT_NODE) {
+                    const nextRange = document.createRange();
+                    nextRange.setStart(lastInserted, lastInserted.nodeValue.length);
+                    nextRange.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(nextRange);
+                } else {
+                    this.placeCaretAfterNode(lastInserted);
+                }
+            }
+        }
+
+        insertPastedBlockHtml(textEl, cleanBlockHtml) {
+            if (!textEl || !cleanBlockHtml) return;
+            textEl.focus();
+            this.normalizeBlocks(textEl);
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = parseMathToHtml(cleanBlockHtml);
+            const pastedBlocks = Array.from(tempDiv.children).filter(
+                el => el.tagName === 'P' || el.classList.contains('bullet-item')
+            );
+            if (!pastedBlocks.length) {
+                this.insertPastedInlineHtml(textEl, cleanBlockHtml);
+                return;
+            }
+
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount || !textEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                this.placeCaretAtEnd(textEl);
+            }
+            const range = sel.getRangeAt(0);
+            const startEl = range.startContainer.nodeType === Node.TEXT_NODE ? range.startContainer.parentNode : range.startContainer;
+            let currentP = startEl?.closest?.('p');
+
+            if (!currentP || !textEl.contains(currentP)) {
+                const last = textEl.lastElementChild;
+                currentP = last ? this.getDeepestParagraph(last, true) : null;
+                if (!currentP) {
+                    textEl.innerHTML = '<p><br></p>';
+                    currentP = textEl.firstElementChild;
+                }
+            }
+
+            const parentContainer = currentP.parentNode;
+            let caretAnchor = null;
+            let caretBeforeAfterFrag = null;
+
+            const isCurrentPEmpty = this.isNodeEmptyBlock(currentP);
+
+            if (isCurrentPEmpty) {
+                // 빈 문단에 붙여넣는 경우: 현재 빈 <p>를 붙여넣은 블록들로 직접 교체
+                let ref = currentP;
+                pastedBlocks.forEach(blk => {
+                    parentContainer.insertBefore(blk, ref);
+                });
+                const lastPasted = pastedBlocks[pastedBlocks.length - 1];
+                currentP.remove();
+                caretAnchor = lastPasted;
+            } else {
+                // 기존 내용이 있는 문단: 커서 기준으로 앞/뒤 분할
+                const tailRange = document.createRange();
+                tailRange.setStart(range.startContainer, range.startOffset);
+                tailRange.setEnd(currentP, currentP.childNodes.length);
+                const afterFrag = tailRange.extractContents();
+
+                const tempAfterCheck = document.createElement('div');
+                tempAfterCheck.appendChild(afterFrag.cloneNode(true));
+                const afterEmpty = this.isNodeEmptyBlock(tempAfterCheck);
+                const beforeEmpty = this.isNodeEmptyBlock(currentP);
+
+                const lastPasted = pastedBlocks[pastedBlocks.length - 1];
+
+                if (pastedBlocks[0].tagName === 'P' && !beforeEmpty) {
+                    while (pastedBlocks[0].firstChild) {
+                        currentP.appendChild(pastedBlocks[0].firstChild);
+                    }
+                    let insertAfter = currentP;
+                    for (let i = 1; i < pastedBlocks.length; i++) {
+                        insertAfter.after(pastedBlocks[i]);
+                        insertAfter = pastedBlocks[i];
+                    }
+                    this.cleanupDummyBrInParagraph(currentP);
+                    if (!afterEmpty) {
+                        if (insertAfter.tagName === 'P') {
+                            caretBeforeAfterFrag = insertAfter.lastChild || null;
+                            insertAfter.appendChild(afterFrag);
+                            this.cleanupDummyBrInParagraph(insertAfter);
+                        } else {
+                            const tailP = document.createElement('p');
+                            tailP.appendChild(afterFrag);
+                            this.cleanupDummyBrInParagraph(tailP);
+                            insertAfter.after(tailP);
+                            caretAnchor = tailP;
+                        }
+                    } else {
+                        caretAnchor = insertAfter;
+                    }
+                } else if (beforeEmpty) {
+                    pastedBlocks.forEach(blk => {
+                        parentContainer.insertBefore(blk, currentP);
+                    });
+                    if (afterEmpty) {
+                        currentP.remove();
+                        caretAnchor = lastPasted;
+                    } else {
+                        currentP.innerHTML = '';
+                        currentP.appendChild(afterFrag);
+                        this.cleanupDummyBrInParagraph(currentP);
+                        caretAnchor = lastPasted;
+                    }
+                } else {
+                    let insertAfter = currentP;
+                    pastedBlocks.forEach(blk => {
+                        insertAfter.after(blk);
+                        insertAfter = blk;
+                    });
+                    if (!afterEmpty) {
+                        if (insertAfter.tagName === 'P') {
+                            caretBeforeAfterFrag = insertAfter.lastChild || null;
+                            insertAfter.appendChild(afterFrag);
+                            this.cleanupDummyBrInParagraph(insertAfter);
+                        } else {
+                            const tailP = document.createElement('p');
+                            tailP.appendChild(afterFrag);
+                            this.cleanupDummyBrInParagraph(tailP);
+                            insertAfter.after(tailP);
+                            caretAnchor = tailP;
+                        }
+                    } else {
+                        caretAnchor = insertAfter;
+                    }
+                }
+            }
+
+            this.normalizeBlocks(textEl);
+            this.initMathInContainer(textEl);
+            this.initGraphInContainer(textEl);
+            this.initBulletsInContainer(textEl);
+
+            if (caretBeforeAfterFrag && caretBeforeAfterFrag.parentNode) {
+                if (caretBeforeAfterFrag.nodeType === Node.TEXT_NODE) {
+                    const r = document.createRange();
+                    r.setStart(caretBeforeAfterFrag, caretBeforeAfterFrag.nodeValue.length);
+                    r.collapse(true);
+                    sel.removeAllRanges();
+                    sel.addRange(r);
+                } else {
+                    this.placeCaretAfterNode(caretBeforeAfterFrag);
+                }
+            } else if (caretAnchor && caretAnchor.isConnected) {
+                const targetP = this.getDeepestParagraph(caretAnchor, true);
+                this.focusBlock(targetP, false);
+            }
+        }
+
+        extractNoteClipboardPayload(clipboardData) {
+            if (!clipboardData) return null;
+
+            const custom = clipboardData.getData('application/x-note-html');
+            if (custom) {
+                try {
+                    const parsed = JSON.parse(custom);
+                    if (parsed && typeof parsed.html === 'string') {
+                        return { isBlock: Boolean(parsed.isBlock), html: parsed.html };
+                    }
+                } catch (_) { }
+            }
+
+            const html = clipboardData.getData('text/html');
+            if (html && html.includes('data-note-clipboard="1"')) {
+                const temp = document.createElement('div');
+                temp.innerHTML = html;
+                const marker = temp.querySelector('[data-note-clipboard="1"]');
+                if (marker) {
+                    return {
+                        isBlock: marker.dataset.isBlock === '1',
+                        html: marker.innerHTML
+                    };
+                }
+            }
+
+            return null;
+        }
+
+        insertPlainTextWithRichTokens(textEl, pasteText) {
+            const hasTikz = /\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/i.test(pasteText);
+            const hasMath = /(?<!\\)\$\$[\s\S]+?(?<!\\)\$\$|(?<!\\)\\\[[\s\S]+?(?<!\\)\\\]|(?<!\\)\$(?!\$)[^\n$]+?(?<!\\)\$/.test(pasteText);
+
+            if (!hasTikz && !hasMath) {
+                const lines = pasteText.split(/\r?\n/);
+                if (lines.length === 1) {
+                    document.execCommand('insertText', false, lines[0]);
+                } else {
+                    for (let i = 0; i < lines.length; i++) {
+                        if (i > 0) {
+                            const currentBullet = this.getCurrentBulletItem();
+                            if (currentBullet) {
+                                this.handleBulletShiftEnter(currentBullet);
+                            } else {
+                                this.insertParagraphBreakAtCaret(textEl);
+                            }
+                        }
+                        if (lines[i]) {
+                            document.execCommand('insertText', false, lines[i]);
+                        }
+                    }
+                }
+                return;
+            }
+
+            // TikZ 블록이 여러 줄을 포함하므로 먼저 마스킹한 뒤 줄바꿈 분할
+            const tikzTokens = [];
+            const masked = pasteText.replace(/\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\}/gi, (match) => {
+                const token = `___PASTE_TIKZ_${tikzTokens.length}___`;
+                tikzTokens.push(match);
+                return token;
+            });
+
+            const lines = masked.split(/\r?\n/);
+            for (let i = 0; i < lines.length; i++) {
+                if (i > 0) {
+                    const currentBullet = this.getCurrentBulletItem();
+                    if (currentBullet) {
+                        this.handleBulletShiftEnter(currentBullet);
+                    } else {
+                        this.insertParagraphBreakAtCaret(textEl);
+                    }
+                }
+                if (lines[i]) {
+                    let lineHtml = escapeHtmlAttr(lines[i]);
+                    tikzTokens.forEach((rawTikz, idx) => {
+                        lineHtml = lineHtml.split(`___PASTE_TIKZ_${idx}___`).join(rawTikz);
+                    });
+                    this.insertPastedInlineHtml(textEl, lineHtml);
+                }
+            }
+        }
+
         bindTextEvents(textEl, nodeEl) {
             if (textEl._hasEditListeners) return;
             textEl._hasEditListeners = true;
@@ -4464,6 +5092,8 @@
             // 이벤트 위임: 수식, 그래프, 글머리 마커 클릭 이벤트 통합 처리
             textEl.addEventListener('click', (e) => {
                 if (!nodeEl.classList.contains('is-editing')) return;
+                const sel = window.getSelection();
+                if (sel && !sel.isCollapsed) return;
 
                 const mathSpan = e.target.closest('.inline-math');
                 if (mathSpan && textEl.contains(mathSpan)) {
@@ -4664,29 +5294,66 @@
                 }
             });
 
+            textEl.addEventListener('copy', (e) => {
+                const payload = this.serializeSelectionForClipboard(textEl);
+                if (!payload) return;
+
+                e.preventDefault();
+                if (e.clipboardData) {
+                    e.clipboardData.setData('application/x-note-html', JSON.stringify({
+                        isBlock: payload.isBlock,
+                        html: payload.cleanHtml
+                    }));
+                    e.clipboardData.setData('text/html', `<div data-note-clipboard="1" data-is-block="${payload.isBlock ? '1' : '0'}">${payload.cleanHtml}</div>`);
+                    e.clipboardData.setData('text/plain', payload.plainText);
+                }
+            });
+
+            textEl.addEventListener('cut', (e) => {
+                const payload = this.serializeSelectionForClipboard(textEl);
+                if (!payload) return;
+
+                e.preventDefault();
+                if (e.clipboardData) {
+                    e.clipboardData.setData('application/x-note-html', JSON.stringify({
+                        isBlock: payload.isBlock,
+                        html: payload.cleanHtml
+                    }));
+                    e.clipboardData.setData('text/html', `<div data-note-clipboard="1" data-is-block="${payload.isBlock ? '1' : '0'}">${payload.cleanHtml}</div>`);
+                    e.clipboardData.setData('text/plain', payload.plainText);
+                }
+                this.deleteRangeCleanly(textEl, payload.workRange);
+            });
+
             textEl.addEventListener('paste', (e) => {
                 e.preventDefault();
-                const pasteText = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
-                if (!pasteText) return;
+                const clipboardData = e.clipboardData || window.clipboardData;
 
-                const lines = pasteText.split(/\r?\n/);
-                if (lines.length === 1) {
-                    document.execCommand('insertText', false, lines[0]);
-                } else {
-                    for (let i = 0; i < lines.length; i++) {
-                        if (i > 0) {
-                            const currentBullet = this.getCurrentBulletItem();
-                            if (currentBullet) {
-                                this.handleBulletShiftEnter(currentBullet);
-                            } else {
-                                this.insertParagraphBreakAtCaret(textEl);
-                            }
-                        }
-                        if (lines[i]) {
-                            document.execCommand('insertText', false, lines[i]);
-                        }
+                // 기존 선택 영역이 있으면 원자적 경계 포함해 깔끔히 삭제
+                const sel = window.getSelection();
+                if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+                    const currentRange = sel.getRangeAt(0);
+                    if (textEl.contains(currentRange.commonAncestorContainer)) {
+                        const expanded = this.expandRangeForAtomicElements(textEl, currentRange);
+                        this.deleteRangeCleanly(textEl, expanded);
                     }
                 }
+
+                // 1. 앱 내부 복사 페이로드 (수식 / 그래프 / 글머리 기호 / 서식 무손실)
+                const notePayload = this.extractNoteClipboardPayload(clipboardData);
+                if (notePayload) {
+                    if (notePayload.isBlock) {
+                        this.insertPastedBlockHtml(textEl, notePayload.html);
+                    } else {
+                        this.insertPastedInlineHtml(textEl, notePayload.html);
+                    }
+                    return;
+                }
+
+                // 2. 외부 일반 텍스트 붙여넣기 ($...$, TikZ 자동 인식)
+                const pasteText = clipboardData?.getData('text/plain') || '';
+                if (!pasteText) return;
+                this.insertPlainTextWithRichTokens(textEl, pasteText);
             });
         }
 
