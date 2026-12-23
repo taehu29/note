@@ -223,7 +223,15 @@
       "fromNode": "bhbvdo7",
       "fromSide": "bottom-left",
       "toNode": "n3h1fq5",
-      "toSide": "top-left"
+      "toSide": "top-left",
+      "bend1": {
+        "dx": 0,
+        "dy": 2
+      },
+      "bend2": {
+        "dx": -2,
+        "dy": 0
+      }
     },
     {
       "id": "e2q3pc2",
